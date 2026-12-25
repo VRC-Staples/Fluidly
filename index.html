@@ -1,0 +1,5 @@
+---
+layout: null
+---
+{%- assign standalone = site.static_files | where: "extname", ".html" | first -%}
+{% include_relative {{ standalone.name }} %}

@@ -1,4 +1,6 @@
-# Changelog
+# Fluidly changelog
+
+Formerly FluidShaderTest. The [launch URL](https://vrc-staples.github.io/Fluidly/) now stays the same across releases. The rename did not change the simulation.
 
 ## 0.2.0
 

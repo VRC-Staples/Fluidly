@@ -1,12 +1,12 @@
-# FluidShaderTest v0.2.0
+# Fluidly
 
-**[Launch FluidShaderTest](https://vrc-staples.github.io/FluidShaderTest-Public/FluidShaderTestv0.2.0.html)** · [Download the standalone HTML](https://github.com/VRC-Staples/FluidShaderTest-Public/raw/refs/heads/main/FluidShaderTestv0.2.0.html)
+**[Launch Fluidly](https://vrc-staples.github.io/Fluidly/)** · [Download v0.2.0 for offline use](https://github.com/VRC-Staples/Fluidly/raw/refs/heads/main/Fluidlyv0.2.0.html)
 
-FluidShaderTest is a WebGL fluid simulation that runs in a single HTML file. Drag a mouse or finger across the canvas to stir the colors. With optional system audio, bass, mids and treble trigger bursts of fluid.
+Fluidly is a WebGL fluid simulation that runs in a single HTML file. Drag a mouse or finger across the canvas to stir the colors. With optional system audio, bass, mids and treble trigger bursts of fluid.
 
 ## Run locally
 
-Open `FluidShaderTestv0.2.0.html` in a browser with WebGL and graphics acceleration enabled. The file contains all scripts, shaders and images. You do not need to install packages, build the project or run a server.
+Open `Fluidlyv0.2.0.html` in a browser with WebGL and graphics acceleration enabled. The file contains all scripts, shaders and images. You do not need to install packages, build the project or run a server.
 
 | Control | Action |
 | --- | --- |
@@ -30,7 +30,7 @@ The browser asks for screen access to capture system sound. The page immediately
 
 ## Origins and credits
 
-FluidShaderTest is an independent fork of [rocksdanister’s WebGL Fluid Simulation](https://github.com/rocksdanister/WebGL-Fluid-Simulation), based on [Fluids v6 for Lively](https://github.com/rocksdanister/WebGL-Fluid-Simulation/releases/tag/v6). Pavel Dobryakov developed the [original WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation).
+Fluidly is an independent fork of [rocksdanister’s WebGL Fluid Simulation](https://github.com/rocksdanister/WebGL-Fluid-Simulation), based on [Fluids v6 for Lively](https://github.com/rocksdanister/WebGL-Fluid-Simulation/releases/tag/v6). Pavel Dobryakov developed the [original WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation).
 
 The single-file adaptation adds browser controls, touch input, system audio capture and stereo band analysis. It adapts the display, splat and advection shaders. The other 16 shader templates match v6 apart from whitespace.
 
@@ -73,7 +73,7 @@ SOFTWARE.
 
 ## Versioning
 
-FluidShaderTest follows Semantic Versioning (`MAJOR.MINOR.PATCH`) independently of Fluids v6. For each release, update the version in this README, the HTML filename and the launch link. Add a matching entry at the top of the [changelog](CHANGELOG.md).
+Fluidly follows Semantic Versioning (`MAJOR.MINOR.PATCH`) independently of Fluids v6. For each release, replace the standalone `FluidlyvMAJOR.MINOR.PATCH.html`, update the download link and filename above, and add a [changelog](CHANGELOG.md) entry. GitHub Pages builds the root page from that single file. The launch URL stays the same.
 
 - **Patch:** Fix bugs or make minor corrections.
 - **Minor:** Add features or enhancements that preserve compatibility.
