@@ -1,0 +1,4838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob: 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Fluidly</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          14px/1.4 'Segoe UI Variable',
+          'Segoe UI',
+          sans-serif;
+        color: #f7fbff;
+        --foam: #78e4df;
+        --sub: #c1cbd5;
+        --line: #35414b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      html {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+      }
+      #backdrop {
+        position: absolute;
+        inset: 0;
+        background: center/100% 100% no-repeat;
+        pointer-events: none;
+      }
+      #settings .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        margin: 6px 0;
+      }
+      #settings button {
+        height: 38px;
+        margin: 0;
+        border-radius: 8px;
+        background: #26343e;
+      }
+      #settings button:hover {
+        background: #354c58;
+      }
+      #settings .primary {
+        flex: 1;
+        background: var(--foam);
+        color: #0d2629;
+      }
+      #settings select {
+        min-width: 0;
+        max-width: 62%;
+        height: 32px;
+      }
+      #settings #theme {
+        flex: 1;
+        max-width: none;
+        height: 38px;
+        font-weight: 600;
+      }
+      #swatch {
+        height: 7px;
+        border-radius: 4px;
+        margin: 8px 0;
+      }
+      #imageStatus {
+        overflow-wrap: anywhere;
+        margin: 6px 0;
+      }
+      #settings summary {
+        color: #f7fbff;
+      }
+      #settings details[open] > summary {
+        color: var(--foam);
+      }
+      #settings label span {
+        min-width: 0;
+      }
+      #settings .modified {
+        color: var(--sub);
+        margin-right: auto;
+      }
+      #settings input[type='color'] {
+        width: 62px;
+        height: 28px;
+        padding: 0 3px;
+      }
+      canvas {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #dock {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+        user-select: none;
+      }
+      #sound,
+      #tools {
+        position: absolute;
+        pointer-events: auto;
+      }
+      body.rest #dock:not(:focus-within) {
+        opacity: 0;
+      }
+      body.rest #dock:not(:focus-within) :is(#tools, #sound) {
+        pointer-events: none;
+      }
+      body.rest:not(:focus-within) canvas {
+        cursor: none;
+      }
+      #bar,
+      #settings,
+      #dock:not(.compact) #sound {
+        background: rgba(13, 19, 25, 0.96);
+        border: 1px solid #ffffff30;
+        box-shadow: 0 6px 32px #0004;
+      }
+      #sound {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: calc(100vw - 28px);
+        text-align: center;
+        padding: 12px 12px 6px;
+        border-radius: 22px;
+      }
+      #bands {
+        display: flex;
+        justify-content: space-around;
+        gap: 10px;
+        margin-top: 5px;
+      }
+      #bands label {
+        gap: 6px;
+        min-height: 38px;
+        padding: 0 5px;
+        cursor: pointer;
+        color: #eef5fa;
+        font-size: 14px;
+      }
+      #bands input {
+        margin: 0;
+      }
+      #bands label:not(:has(:checked)) {
+        color: var(--sub);
+      }
+      .compact #bands,
+      #sound:has(#listen[hidden]) #bands {
+        display: none;
+      }
+      #tools,
+      #dock.compact #sound {
+        bottom: max(18px, env(safe-area-inset-bottom));
+        right: 18px;
+      }
+      #bar {
+        display: flex;
+        gap: 3px;
+        width: max-content;
+        margin-left: auto;
+        border-radius: 18px;
+        padding: 6px;
+      }
+      #dock.compact #sound {
+        top: auto;
+        left: 18px;
+        right: auto;
+        transform: none;
+        padding: 7px 0;
+      }
+      button,
+      select,
+      input {
+        color: inherit;
+        font: inherit;
+        accent-color: var(--foam);
+      }
+      button {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        justify-content: center;
+        height: 40px;
+        min-width: 38px;
+        padding: 0 9px;
+        border-radius: 12px;
+        font-weight: 600;
+      }
+      button:hover,
+      button[aria-expanded='true'],
+      button[aria-pressed='true'] {
+        background: #ffffff20;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        fill: none;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      #listen {
+        margin: auto;
+        width: 100%;
+        background: var(--foam);
+        color: #0d2629;
+        height: 50px;
+        font-size: 17px;
+        gap: 12px;
+        padding: 0 20px;
+        border-radius: 13px;
+      }
+      #listen:hover {
+        background: #a2f2e9;
+      }
+      #listen:disabled {
+        opacity: 0.8;
+        cursor: wait;
+      }
+      .compact #listen {
+        height: 42px;
+        font-size: 14px;
+        gap: 9px;
+        padding: 0 15px;
+        box-shadow: 0 4px 24px #0005;
+      }
+      #listen.live {
+        background: #0d191ff5;
+        color: var(--foam);
+        border: 1px solid #ffffff45;
+      }
+      #listen.live:hover {
+        background: #203236;
+      }
+      #listen.live #action {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        background: white;
+      }
+      #meter {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        height: 22px;
+      }
+      #meter i {
+        width: 3px;
+        height: 22px;
+        border-radius: 3px;
+        background: currentColor;
+        transform: scaleY(0.43);
+      }
+      #meter i:nth-child(2) {
+        transform: scaleY(1);
+      }
+      #meter i:nth-child(3) {
+        transform: scaleY(0.68);
+      }
+      #message {
+        margin: 0 auto 8px;
+        text-wrap: balance;
+        padding: 2px 6px;
+        font-size: 14px;
+      }
+      .compact #message {
+        background: #10191ef5;
+        padding: 8px;
+        border-radius: 10px;
+      }
+      #tools:has(#settings:not([hidden])) {
+        max-width: calc(100vw - 24px);
+      }
+      #tools #settings {
+        max-width: 100%;
+        margin-right: 0;
+        max-height: calc(100dvh - 158px);
+      }
+      #settings {
+        width: min(350px, calc(100vw - 24px));
+        margin: 0 auto 9px;
+        border-radius: 18px;
+        padding: 14px 18px;
+        max-height: calc(100dvh - 180px);
+        overflow: auto;
+        scrollbar-width: thin;
+        overscroll-behavior: contain;
+      }
+      details + details {
+        border-top: 1px solid var(--line);
+        margin-top: 10px;
+        padding-top: 8px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        padding: 4px 0;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      label span {
+        flex: 1;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        min-width: 34px;
+        text-align: right;
+        color: #f7fbff;
+      }
+      input[type='range'] {
+        width: 36%;
+        margin: 0;
+      }
+      select,
+      input[type='color'] {
+        border: 1px solid var(--line);
+        background: #1c252c;
+        border-radius: 6px;
+        padding: 2px 5px;
+      }
+      input[type='checkbox'] {
+        width: 17px;
+        height: 17px;
+      }
+      input,
+      select {
+        cursor: pointer;
+      }
+      small {
+        display: block;
+        color: var(--sub);
+        margin-top: 13px;
+      }
+      @media (max-width: 560px) {
+        #tools {
+          right: 12px;
+          bottom: 12px;
+        }
+        #dock.compact #sound {
+          left: 12px;
+          bottom: 12px;
+        }
+        .compact #listen {
+          padding: 0 8px;
+          gap: 6px;
+          font-size: 13px;
+        }
+        #bar {
+          gap: 0;
+        }
+        #bar button {
+          min-width: 32px;
+          padding: 0 6px;
+        }
+      }
+      @media (max-width: 315px) {
+        #dock.compact #sound {
+          bottom: 75px;
+        }
+        #tools #settings {
+          margin-bottom: 72px;
+          max-height: calc(100dvh - 165px);
+        }
+      }
+      @media (max-height: 400px) {
+        #dock:not(.compact) #sound {
+          top: calc(50% - 32px);
+          max-height: calc(100dvh - 88px);
+          overflow: auto;
+        }
+      }
+      .touch-only #tools {
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        max-width: calc(
+          100vw - max(10px, env(safe-area-inset-right)) - max(10px, env(safe-area-inset-left))
+        );
+      }
+      .touch-only #bar {
+        padding: 3px;
+        gap: 0;
+      }
+      .touch-only #bar button {
+        height: 44px;
+        min-width: 44px;
+      }
+      .touch-only #tools #settings {
+        max-height: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        margin-bottom: 8px;
+        touch-action: pan-y;
+      }
+      .touch-only #settings label {
+        min-height: 44px;
+      }
+      .touch-only #settings summary {
+        padding: 10px 0;
+      }
+      .touch-only #settings input[type='range'] {
+        height: 40px;
+        touch-action: none;
+      }
+      .touch-only #settings select {
+        min-height: 36px;
+        font-size: 16px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #dock {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="backdrop" aria-hidden="true"></div>
+    <canvas aria-label="Interactive fluid simulation"></canvas>
+    <div id="dock">
+      <div id="sound" hidden>
+        <div id="message" role="status" hidden></div>
+        <button id="listen" type="button" aria-label="Enable Audio" title="Share system audio">
+          <span id="meter" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span id="action">Enable Audio</span>
+        </button>
+        <div id="bands" role="group" aria-label="React to">
+          <label>
+            <input type="checkbox" id="bass" data-gain="sensitivity" checked />
+            Bass
+          </label>
+          <label>
+            <input type="checkbox" id="mids" data-gain="midSensitivity" checked />
+            Mids
+          </label>
+          <label>
+            <input type="checkbox" id="treble" data-gain="trebleSensitivity" checked />
+            Treble
+          </label>
+        </div>
+      </div>
+      <div id="tools">
+        <div id="settings" hidden></div>
+        <div id="bar">
+          <button id="pause" title="Pause (P)" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></svg>
+          </button>
+          <button
+            id="adjust"
+            title="Settings"
+            aria-label="Settings"
+            aria-expanded="false"
+            aria-controls="settings"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4m5 0h9M3 17h10m5 0h3" />
+              <circle cx="9.5" cy="7" r="2.5" />
+              <circle cx="15.5" cy="17" r="2.5" />
+            </svg>
+          </button>
+          <button id="full" title="Fullscreen" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      'use strict';
+      const nativeAudio = typeof window.wallpaperRegisterAudioListener === 'function';
+      const wallpaper = nativeAudio || window.__frameWeShimInstalled === true;
+      const touchOnly =
+        !wallpaper &&
+        (navigator.userAgentData?.mobile ||
+          /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.maxTouchPoints > 0 &&
+            matchMedia('(pointer: coarse) and (hover: none)').matches));
+      const byId = (id) => document.getElementById(id);
+      document.body.classList.toggle('touch-only', touchOnly);
+      const message = byId('message');
+      function statusText(text) {
+        message.textContent = text;
+        message.hidden = !text;
+      }
+      window.addEventListener('error', () => {
+        if (!window.fluidReady) {
+          byId('tools').hidden = byId('listen').hidden = true;
+          byId('sound').hidden = false;
+          statusText('Enable graphics acceleration for WebGL.');
+        }
+      });
+    </script>
+    <script>
+      'use strict';
+      /*
+      Fluidly v0.3.0 — standalone adaptation of Fluids v6
+      https://github.com/rocksdanister/WebGL-Fluid-Simulation/releases/tag/v6
+
+      Embedded artwork and texture credits:
+      - Dithering: Christoph Peters, Free blue noise textures, Data/64_64/LDR_LLL1_0.png.
+        https://momentsingraphics.de/BlueNoise.html
+        CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+
+      Source: https://github.com/rocksdanister/WebGL-Fluid-Simulation
+
+      **********************************************************************************************
+      Attributions:
+      **********************************************************************************************
+
+      WebGL-Fluid-Simulation: https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
+      License: https://github.com/PavelDoGreat/WebGL-Fluid-Simulation/blob/master/LICENSE
+
+      MIT License
+
+      Copyright (c) 2017 Pavel Dobryakov
+
+      Permission is hereby granted, free of charge, to any person obtaining a copy
+      of this software and associated documentation files (the "Software"), to deal
+      in the Software without restriction, including without limitation the rights
+      to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+      copies of the Software, and to permit persons to whom the Software is
+      furnished to do so, subject to the following conditions:
+
+      The above copyright notice and this permission notice shall be included in all
+      copies or substantial portions of the Software.
+
+      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+      IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+      FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+      AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+      LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+      OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+      SOFTWARE.
+
+      **********************************************************************************************
+
+      */
+      const images = {
+        'js/LDR_LLL1_0.png':
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAbkklEQVR4nD3bZdhVVRMG4KVY2Ah2t2Jid3diYRd2d7fYYAvYIAaCCioo2I2BYHd3d+f43XNd870/99l7rYknZu1z3rbmmmvGb7/9FmPHjo077rgjlltuuejbt2/stttucfbZZ8fxxx8fq622Whx00EExfvz4mHXWWeONN96Iyy+/PPbZZ5/4888/Y7PNNsv7Pv744+jQoUNstdVW8cUXX8TAgQNjscUWix9//DEOPPDAWGihheKkk06KnXfeOZ5++umYd95547PPPov77rsv/v3333juuefi0ksvjammmiq23XbbOOuss+LXX3+NJ554ImN7//33Y+WVV46ddtopzjjjjBgyZEh069YtRo0aFX369Mm9V1pppbjxxhszzmeffTamnHLKjOfxxx+PiSaaKAYMGJD3W8O6bejQofnwTDPNFKecckom6k9wL774Ymy++ebxyCOPxJ133hnnn39+3HzzzTHFFFPEuuuuG6effnrcfffduZnAl1hiiXjooYfCmmuttVYmIrlNNtkkWmu54XXXXZefXXLJJXHrrbfGvvvum4kKfPfdd8/1Pv/88xg0aFAcccQRMc8888SGG24YE044YXz77bd5/f77749JJpkkfvrpp3jzzTdjzjnnzHjE+fPPP2fxrC++33//Pff54IMPcq+vvvoqpp9++nzuqKOOivb1119nFT101VVXZRctNs0008RNN92UDyjOkksuGT169IhjjjkmA3nsscdihx12yEDeeeedrPp+++0XXbp0yQIee+yxGcRLL70Up512Wmy33XZhL5svs8wy8csvv0SnTp0yuWuvvTb3mHTSSePkk0+ORRZZJNZYY4148MEHM9Bdd901Tj311JhxxhkTJYsvvngcdthhcfHFF8c222wTe++9d3zyyScZG5Ttv//+8e6772ah5QatimRtz3puxRVXjMknnzyajqnMK6+8khDq2rVrdkonXNfZCSaYIN577734+++/Y5VVVsmu6CR4q/iqq64azz//fJx55pmx/fbbx5NPPhnzzz9/rLDCCpno7LPPHsOGDctADj/88Ezs5ZdfTsSNGDEiC/r6669nUUEeCmeZZZb4/vvvE01LL710NgeNtthii/jjjz9ittlmy/vFM3z48Ljiiiuic+fOGQe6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',
+      };
+      const themes = [
+        {
+          name: 'Bitcrush',
+          colorLeft: '#ff159b',
+          colorRight: '#07a8fa',
+          lightColor: '#b9d8ff',
+          densityDiffusion: 15,
+          velocityDiffusion: 34,
+          vorticity: 43,
+          splatRadius: 22,
+          bloomEnable: true,
+          bloomIntensity: 97,
+          bloomThreshold: 52,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 315,
+          lightPower: 72,
+          ambient: 43,
+          specular: 60,
+          shininess: 45,
+          rim: 63,
+          emission: 55,
+          depth: 116,
+          exposure: 114,
+          contrast: 119,
+          saturation: 141,
+          toneMap: true,
+        },
+        {
+          name: 'Acid Circuit',
+          colorLeft: '#a9ff11',
+          colorRight: '#07bd78',
+          lightColor: '#d5ffb3',
+          densityDiffusion: 20,
+          velocityDiffusion: 89,
+          vorticity: 35,
+          splatRadius: 17,
+          bloomEnable: true,
+          bloomIntensity: 65,
+          bloomThreshold: 61,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 52,
+          lightPower: 58,
+          ambient: 49,
+          specular: 43,
+          shininess: 56,
+          rim: 49,
+          emission: 42,
+          depth: 129,
+          exposure: 109,
+          contrast: 124,
+          saturation: 132,
+          toneMap: true,
+        },
+        {
+          name: 'Ultraviolet Grid',
+          colorLeft: '#3707a9',
+          colorRight: '#b653ff',
+          lightColor: '#ce9dff',
+          densityDiffusion: 8,
+          velocityDiffusion: 29,
+          vorticity: 47,
+          splatRadius: 28,
+          bloomEnable: true,
+          bloomIntensity: 111,
+          bloomThreshold: 43,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 135,
+          lightPower: 64,
+          ambient: 45,
+          specular: 72,
+          shininess: 41,
+          rim: 80,
+          emission: 62,
+          depth: 102,
+          exposure: 119,
+          contrast: 112,
+          saturation: 136,
+          toneMap: true,
+        },
+        {
+          name: 'Sodium Arcade',
+          colorLeft: '#ffb000',
+          colorRight: '#ff245f',
+          lightColor: '#ffe3b0',
+          densityDiffusion: 17,
+          velocityDiffusion: 62,
+          vorticity: 37,
+          splatRadius: 23,
+          bloomEnable: true,
+          bloomIntensity: 88,
+          bloomThreshold: 61,
+          sunRaysEnable: true,
+          sunRaysWeight: 35,
+          direction: 25,
+          lightPower: 69,
+          ambient: 40,
+          specular: 51,
+          shininess: 35,
+          rim: 52,
+          emission: 53,
+          depth: 106,
+          exposure: 113,
+          contrast: 116,
+          saturation: 139,
+          toneMap: true,
+        },
+        {
+          name: 'Cryo Terminal',
+          colorLeft: '#074abb',
+          colorRight: '#21fff2',
+          lightColor: '#b0eaff',
+          densityDiffusion: 12,
+          velocityDiffusion: 112,
+          vorticity: 33,
+          splatRadius: 15,
+          bloomEnable: true,
+          bloomIntensity: 76,
+          bloomThreshold: 54,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 280,
+          lightPower: 87,
+          ambient: 40,
+          specular: 89,
+          shininess: 70,
+          rim: 65,
+          emission: 44,
+          depth: 147,
+          exposure: 109,
+          contrast: 120,
+          saturation: 129,
+          toneMap: true,
+        },
+        {
+          name: 'Magma Seam',
+          colorLeft: '#7e130c',
+          colorRight: '#ff991c',
+          lightColor: '#ffcb80',
+          densityDiffusion: 7,
+          velocityDiffusion: 148,
+          vorticity: 23,
+          splatRadius: 40,
+          bloomEnable: true,
+          bloomIntensity: 86,
+          bloomThreshold: 47,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 318,
+          lightPower: 79,
+          ambient: 42,
+          specular: 54,
+          shininess: 27,
+          rim: 68,
+          emission: 69,
+          depth: 156,
+          exposure: 121,
+          contrast: 119,
+          saturation: 128,
+          toneMap: true,
+        },
+        {
+          name: 'Wildfire',
+          colorLeft: '#e6290d',
+          colorRight: '#ffdb65',
+          lightColor: '#fff0bc',
+          densityDiffusion: 24,
+          velocityDiffusion: 40,
+          vorticity: 45,
+          splatRadius: 19,
+          bloomEnable: true,
+          bloomIntensity: 101,
+          bloomThreshold: 56,
+          sunRaysEnable: true,
+          sunRaysWeight: 49,
+          direction: 74,
+          lightPower: 76,
+          ambient: 47,
+          specular: 35,
+          shininess: 19,
+          rim: 75,
+          emission: 71,
+          depth: 92,
+          exposure: 113,
+          contrast: 118,
+          saturation: 124,
+          toneMap: true,
+        },
+        {
+          name: 'Blue Torch',
+          colorLeft: '#183bcf',
+          colorRight: '#78e9ff',
+          lightColor: '#cceaff',
+          densityDiffusion: 29,
+          velocityDiffusion: 58,
+          vorticity: 38,
+          splatRadius: 13,
+          bloomEnable: true,
+          bloomIntensity: 90,
+          bloomThreshold: 50,
+          sunRaysEnable: true,
+          sunRaysWeight: 40,
+          direction: 96,
+          lightPower: 67,
+          ambient: 43,
+          specular: 44,
+          shininess: 32,
+          rim: 77,
+          emission: 75,
+          depth: 81,
+          exposure: 115,
+          contrast: 114,
+          saturation: 124,
+          toneMap: true,
+        },
+        {
+          name: 'Iron Cinders',
+          colorLeft: '#5a322e',
+          colorRight: '#d75321',
+          lightColor: '#ffc09a',
+          densityDiffusion: 13,
+          velocityDiffusion: 211,
+          vorticity: 18,
+          splatRadius: 35,
+          bloomEnable: true,
+          bloomIntensity: 56,
+          bloomThreshold: 53,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 213,
+          lightPower: 89,
+          ambient: 36,
+          specular: 74,
+          shininess: 54,
+          rim: 58,
+          emission: 36,
+          depth: 167,
+          exposure: 118,
+          contrast: 125,
+          saturation: 112,
+          toneMap: true,
+        },
+        {
+          name: 'Fusion Coil',
+          colorLeft: '#9d176c',
+          colorRight: '#ffbf42',
+          lightColor: '#ffe2f1',
+          densityDiffusion: 11,
+          velocityDiffusion: 20,
+          vorticity: 50,
+          splatRadius: 26,
+          bloomEnable: true,
+          bloomIntensity: 124,
+          bloomThreshold: 57,
+          sunRaysEnable: true,
+          sunRaysWeight: 55,
+          direction: 342,
+          lightPower: 69,
+          ambient: 43,
+          specular: 56,
+          shininess: 38,
+          rim: 86,
+          emission: 80,
+          depth: 111,
+          exposure: 107,
+          contrast: 118,
+          saturation: 133,
+          toneMap: true,
+        },
+        {
+          name: 'Clear Lagoon',
+          colorLeft: '#087b98',
+          colorRight: '#50e1b9',
+          lightColor: '#c6fff3',
+          densityDiffusion: 10,
+          velocityDiffusion: 71,
+          vorticity: 25,
+          splatRadius: 36,
+          bloomEnable: true,
+          bloomIntensity: 40,
+          bloomThreshold: 63,
+          sunRaysEnable: true,
+          sunRaysWeight: 43,
+          direction: 62,
+          lightPower: 86,
+          ambient: 61,
+          specular: 93,
+          shininess: 49,
+          rim: 36,
+          emission: 18,
+          depth: 114,
+          exposure: 119,
+          contrast: 108,
+          saturation: 117,
+          toneMap: true,
+        },
+        {
+          name: 'Glacier Glass',
+          colorLeft: '#568cbe',
+          colorRight: '#c4effa',
+          lightColor: '#edfaff',
+          densityDiffusion: 14,
+          velocityDiffusion: 173,
+          vorticity: 12,
+          splatRadius: 30,
+          bloomEnable: true,
+          bloomIntensity: 32,
+          bloomThreshold: 70,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 132,
+          lightPower: 104,
+          ambient: 48,
+          specular: 132,
+          shininess: 83,
+          rim: 55,
+          emission: 8,
+          depth: 168,
+          exposure: 116,
+          contrast: 112,
+          saturation: 96,
+          toneMap: true,
+        },
+        {
+          name: 'Breakwater',
+          colorLeft: '#154978',
+          colorRight: '#72bacd',
+          lightColor: '#e4f3ff',
+          densityDiffusion: 18,
+          velocityDiffusion: 37,
+          vorticity: 42,
+          splatRadius: 44,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 65,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 304,
+          lightPower: 109,
+          ambient: 49,
+          specular: 104,
+          shininess: 39,
+          rim: 70,
+          emission: 12,
+          depth: 142,
+          exposure: 117,
+          contrast: 116,
+          saturation: 108,
+          toneMap: true,
+        },
+        {
+          name: 'Abyssal Tide',
+          colorLeft: '#12304e',
+          colorRight: '#0d8b96',
+          lightColor: '#84e4e9',
+          densityDiffusion: 5,
+          velocityDiffusion: 108,
+          vorticity: 20,
+          splatRadius: 48,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 55,
+          sunRaysEnable: true,
+          sunRaysWeight: 35,
+          direction: 250,
+          lightPower: 75,
+          ambient: 58,
+          specular: 81,
+          shininess: 57,
+          rim: 55,
+          emission: 21,
+          depth: 135,
+          exposure: 127,
+          contrast: 102,
+          saturation: 117,
+          toneMap: true,
+        },
+        {
+          name: 'Sunlit Shoal',
+          colorLeft: '#178fb4',
+          colorRight: '#b0dfa0',
+          lightColor: '#fff0c6',
+          densityDiffusion: 12,
+          velocityDiffusion: 99,
+          vorticity: 27,
+          splatRadius: 34,
+          bloomEnable: true,
+          bloomIntensity: 37,
+          bloomThreshold: 62,
+          sunRaysEnable: true,
+          sunRaysWeight: 61,
+          direction: 45,
+          lightPower: 94,
+          ambient: 65,
+          specular: 75,
+          shininess: 48,
+          rim: 34,
+          emission: 12,
+          depth: 95,
+          exposure: 115,
+          contrast: 103,
+          saturation: 103,
+          toneMap: true,
+        },
+        {
+          name: 'Orion Veil',
+          colorLeft: '#372978',
+          colorRight: '#e06497',
+          lightColor: '#e9c4ff',
+          densityDiffusion: 4,
+          velocityDiffusion: 51,
+          vorticity: 37,
+          splatRadius: 49,
+          bloomEnable: true,
+          bloomIntensity: 71,
+          bloomThreshold: 46,
+          sunRaysEnable: true,
+          sunRaysWeight: 37,
+          direction: 155,
+          lightPower: 62,
+          ambient: 60,
+          specular: 27,
+          shininess: 19,
+          rim: 49,
+          emission: 49,
+          depth: 66,
+          exposure: 120,
+          contrast: 109,
+          saturation: 118,
+          toneMap: true,
+        },
+        {
+          name: 'Pulsar Wake',
+          colorLeft: '#242e92',
+          colorRight: '#82e4ff',
+          lightColor: '#d7e7ff',
+          densityDiffusion: 23,
+          velocityDiffusion: 18,
+          vorticity: 46,
+          splatRadius: 12,
+          bloomEnable: true,
+          bloomIntensity: 102,
+          bloomThreshold: 60,
+          sunRaysEnable: true,
+          sunRaysWeight: 62,
+          direction: 48,
+          lightPower: 90,
+          ambient: 36,
+          specular: 67,
+          shininess: 58,
+          rim: 84,
+          emission: 67,
+          depth: 106,
+          exposure: 112,
+          contrast: 126,
+          saturation: 110,
+          toneMap: true,
+        },
+        {
+          name: 'Eclipse Halo',
+          colorLeft: '#292042',
+          colorRight: '#da975b',
+          lightColor: '#ffd59f',
+          densityDiffusion: 8,
+          velocityDiffusion: 137,
+          vorticity: 21,
+          splatRadius: 42,
+          bloomEnable: true,
+          bloomIntensity: 68,
+          bloomThreshold: 62,
+          sunRaysEnable: true,
+          sunRaysWeight: 47,
+          direction: 196,
+          lightPower: 69,
+          ambient: 34,
+          specular: 52,
+          shininess: 55,
+          rim: 105,
+          emission: 40,
+          depth: 123,
+          exposure: 124,
+          contrast: 124,
+          saturation: 110,
+          toneMap: true,
+        },
+        {
+          name: 'Comet Dust',
+          colorLeft: '#365688',
+          colorRight: '#d9bfb2',
+          lightColor: '#e1ebff',
+          densityDiffusion: 17,
+          velocityDiffusion: 35,
+          vorticity: 31,
+          splatRadius: 16,
+          bloomEnable: true,
+          bloomIntensity: 53,
+          bloomThreshold: 62,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 292,
+          lightPower: 79,
+          ambient: 53,
+          specular: 49,
+          shininess: 44,
+          rim: 54,
+          emission: 33,
+          depth: 77,
+          exposure: 120,
+          contrast: 111,
+          saturation: 91,
+          toneMap: true,
+        },
+        {
+          name: 'Quasar Core',
+          colorLeft: '#572597',
+          colorRight: '#ff8374',
+          lightColor: '#fff0e4',
+          densityDiffusion: 9,
+          velocityDiffusion: 23,
+          vorticity: 49,
+          splatRadius: 32,
+          bloomEnable: true,
+          bloomIntensity: 127,
+          bloomThreshold: 59,
+          sunRaysEnable: true,
+          sunRaysWeight: 68,
+          direction: 330,
+          lightPower: 96,
+          ambient: 34,
+          specular: 65,
+          shininess: 47,
+          rim: 87,
+          emission: 73,
+          depth: 97,
+          exposure: 110,
+          contrast: 122,
+          saturation: 120,
+          toneMap: true,
+        },
+        {
+          name: 'Boreal Curtain',
+          colorLeft: '#2085a5',
+          colorRight: '#6ef79d',
+          lightColor: '#bcffdf',
+          densityDiffusion: 4,
+          velocityDiffusion: 32,
+          vorticity: 17,
+          splatRadius: 43,
+          bloomEnable: true,
+          bloomIntensity: 67,
+          bloomThreshold: 52,
+          sunRaysEnable: true,
+          sunRaysWeight: 55,
+          direction: 91,
+          lightPower: 65,
+          ambient: 61,
+          specular: 18,
+          shininess: 16,
+          rim: 39,
+          emission: 53,
+          depth: 49,
+          exposure: 116,
+          contrast: 104,
+          saturation: 118,
+          toneMap: true,
+        },
+        {
+          name: 'Polar Crown',
+          colorLeft: '#5344a9',
+          colorRight: '#ef83be',
+          lightColor: '#ffe2fb',
+          densityDiffusion: 6,
+          velocityDiffusion: 47,
+          vorticity: 28,
+          splatRadius: 35,
+          bloomEnable: true,
+          bloomIntensity: 72,
+          bloomThreshold: 51,
+          sunRaysEnable: true,
+          sunRaysWeight: 60,
+          direction: 107,
+          lightPower: 59,
+          ambient: 66,
+          specular: 22,
+          shininess: 13,
+          rim: 41,
+          emission: 49,
+          depth: 55,
+          exposure: 114,
+          contrast: 103,
+          saturation: 108,
+          toneMap: true,
+        },
+        {
+          name: 'Nacre Clouds',
+          colorLeft: '#88a3cd',
+          colorRight: '#f0b58e',
+          lightColor: '#fff1da',
+          densityDiffusion: 3,
+          velocityDiffusion: 120,
+          vorticity: 11,
+          splatRadius: 60,
+          bloomEnable: true,
+          bloomIntensity: 34,
+          bloomThreshold: 60,
+          sunRaysEnable: true,
+          sunRaysWeight: 44,
+          direction: 30,
+          lightPower: 54,
+          ambient: 72,
+          specular: 14,
+          shininess: 10,
+          rim: 24,
+          emission: 16,
+          depth: 37,
+          exposure: 120,
+          contrast: 95,
+          saturation: 91,
+          toneMap: true,
+        },
+        {
+          name: 'Storm Shelf',
+          colorLeft: '#374260',
+          colorRight: '#8ca3bd',
+          lightColor: '#e1e9ff',
+          densityDiffusion: 7,
+          velocityDiffusion: 78,
+          vorticity: 25,
+          splatRadius: 57,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 65,
+          sunRaysEnable: true,
+          sunRaysWeight: 39,
+          direction: 161,
+          lightPower: 93,
+          ambient: 49,
+          specular: 19,
+          shininess: 16,
+          rim: 48,
+          emission: 12,
+          depth: 67,
+          exposure: 120,
+          contrast: 108,
+          saturation: 83,
+          toneMap: true,
+        },
+        {
+          name: 'Amber Inversion',
+          colorLeft: '#8d5848',
+          colorRight: '#fbc77d',
+          lightColor: '#ffdfad',
+          densityDiffusion: 5,
+          velocityDiffusion: 153,
+          vorticity: 8,
+          splatRadius: 64,
+          bloomEnable: true,
+          bloomIntensity: 49,
+          bloomThreshold: 58,
+          sunRaysEnable: true,
+          sunRaysWeight: 70,
+          direction: 13,
+          lightPower: 68,
+          ambient: 64,
+          specular: 16,
+          shininess: 12,
+          rim: 33,
+          emission: 24,
+          depth: 42,
+          exposure: 117,
+          contrast: 101,
+          saturation: 101,
+          toneMap: true,
+        },
+        {
+          name: 'Mercury Spill',
+          colorLeft: '#5c6570',
+          colorRight: '#c6cdd2',
+          lightColor: '#f1f8ff',
+          densityDiffusion: 11,
+          velocityDiffusion: 159,
+          vorticity: 24,
+          splatRadius: 33,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 73,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 315,
+          lightPower: 128,
+          ambient: 39,
+          specular: 162,
+          shininess: 87,
+          rim: 64,
+          emission: 2,
+          depth: 181,
+          exposure: 112,
+          contrast: 126,
+          saturation: 65,
+          toneMap: true,
+        },
+        {
+          name: 'Old Brass',
+          colorLeft: '#6e4b25',
+          colorRight: '#cfad57',
+          lightColor: '#ffebbb',
+          densityDiffusion: 8,
+          velocityDiffusion: 189,
+          vorticity: 16,
+          splatRadius: 37,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 72,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 58,
+          lightPower: 114,
+          ambient: 48,
+          specular: 123,
+          shininess: 59,
+          rim: 50,
+          emission: 4,
+          depth: 157,
+          exposure: 117,
+          contrast: 116,
+          saturation: 94,
+          toneMap: true,
+        },
+        {
+          name: 'Verdigris',
+          colorLeft: '#9b5d44',
+          colorRight: '#5cafa0',
+          lightColor: '#fff1dc',
+          densityDiffusion: 14,
+          velocityDiffusion: 133,
+          vorticity: 29,
+          splatRadius: 29,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 68,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 222,
+          lightPower: 112,
+          ambient: 53,
+          specular: 105,
+          shininess: 36,
+          rim: 42,
+          emission: 6,
+          depth: 143,
+          exposure: 115,
+          contrast: 114,
+          saturation: 104,
+          toneMap: true,
+        },
+        {
+          name: 'Titanium Ribbon',
+          colorLeft: '#4c567d',
+          colorRight: '#9cbbc8',
+          lightColor: '#ccd6ff',
+          densityDiffusion: 15,
+          velocityDiffusion: 84,
+          vorticity: 33,
+          splatRadius: 20,
+          bloomEnable: true,
+          bloomIntensity: 29,
+          bloomThreshold: 74,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 122,
+          lightPower: 132,
+          ambient: 33,
+          specular: 153,
+          shininess: 76,
+          rim: 88,
+          emission: 3,
+          depth: 173,
+          exposure: 114,
+          contrast: 124,
+          saturation: 88,
+          toneMap: true,
+        },
+        {
+          name: 'Liquid Bronze',
+          colorLeft: '#654137',
+          colorRight: '#d48c60',
+          lightColor: '#ffe2bd',
+          densityDiffusion: 6,
+          velocityDiffusion: 246,
+          vorticity: 9,
+          splatRadius: 46,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 70,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 348,
+          lightPower: 122,
+          ambient: 43,
+          specular: 140,
+          shininess: 67,
+          rim: 55,
+          emission: 5,
+          depth: 166,
+          exposure: 117,
+          contrast: 120,
+          saturation: 101,
+          toneMap: true,
+        },
+        {
+          name: 'Peach Porcelain',
+          colorLeft: '#f4a899',
+          colorRight: '#ffe2b8',
+          lightColor: '#fff4e5',
+          densityDiffusion: 9,
+          velocityDiffusion: 115,
+          vorticity: 15,
+          splatRadius: 44,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 68,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 40,
+          lightPower: 43,
+          ambient: 65,
+          specular: 16,
+          shininess: 19,
+          rim: 17,
+          emission: 11,
+          depth: 44,
+          exposure: 92,
+          contrast: 90,
+          saturation: 87,
+          toneMap: false,
+        },
+        {
+          name: 'Lilac Milk',
+          colorLeft: '#948bd4',
+          colorRight: '#f0bdd5',
+          lightColor: '#f0e6ff',
+          densityDiffusion: 6,
+          velocityDiffusion: 66,
+          vorticity: 19,
+          splatRadius: 53,
+          bloomEnable: true,
+          bloomIntensity: 25,
+          bloomThreshold: 62,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 135,
+          lightPower: 47,
+          ambient: 66,
+          specular: 18,
+          shininess: 14,
+          rim: 19,
+          emission: 16,
+          depth: 39,
+          exposure: 126,
+          contrast: 91,
+          saturation: 89,
+          toneMap: true,
+        },
+        {
+          name: 'Mint Sorbet',
+          colorLeft: '#9fe5cb',
+          colorRight: '#f2edac',
+          lightColor: '#f5ffeb',
+          densityDiffusion: 15,
+          velocityDiffusion: 147,
+          vorticity: 20,
+          splatRadius: 28,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 68,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 72,
+          lightPower: 39,
+          ambient: 67,
+          specular: 15,
+          shininess: 17,
+          rim: 16,
+          emission: 9,
+          depth: 46,
+          exposure: 94,
+          contrast: 92,
+          saturation: 88,
+          toneMap: false,
+        },
+        {
+          name: 'Rosewater',
+          colorLeft: '#df9aaf',
+          colorRight: '#a9c8e4',
+          lightColor: '#ffeff6',
+          densityDiffusion: 7,
+          velocityDiffusion: 95,
+          vorticity: 23,
+          splatRadius: 39,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 65,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 288,
+          lightPower: 47,
+          ambient: 65,
+          specular: 21,
+          shininess: 23,
+          rim: 21,
+          emission: 8,
+          depth: 56,
+          exposure: 95,
+          contrast: 94,
+          saturation: 85,
+          toneMap: false,
+        },
+        {
+          name: 'Apricot Sky',
+          colorLeft: '#94c7ee',
+          colorRight: '#ffc691',
+          lightColor: '#fff5dc',
+          densityDiffusion: 11,
+          velocityDiffusion: 64,
+          vorticity: 17,
+          splatRadius: 48,
+          bloomEnable: true,
+          bloomIntensity: 28,
+          bloomThreshold: 65,
+          sunRaysEnable: true,
+          sunRaysWeight: 34,
+          direction: 19,
+          lightPower: 55,
+          ambient: 65,
+          specular: 15,
+          shininess: 13,
+          rim: 24,
+          emission: 13,
+          depth: 38,
+          exposure: 123,
+          contrast: 95,
+          saturation: 92,
+          toneMap: true,
+        },
+        {
+          name: 'Chimney Silk',
+          colorLeft: '#4a4d54',
+          colorRight: '#acaba5',
+          lightColor: '#e0e5eb',
+          densityDiffusion: 5,
+          velocityDiffusion: 39,
+          vorticity: 30,
+          splatRadius: 55,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 65,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 105,
+          lightPower: 74,
+          ambient: 55,
+          specular: 8,
+          shininess: 8,
+          rim: 22,
+          emission: 2,
+          depth: 58,
+          exposure: 111,
+          contrast: 107,
+          saturation: 40,
+          toneMap: false,
+        },
+        {
+          name: 'Indigo Wash',
+          colorLeft: '#202b57',
+          colorRight: '#6079af',
+          lightColor: '#dbe6ff',
+          densityDiffusion: 3,
+          velocityDiffusion: 77,
+          vorticity: 27,
+          splatRadius: 31,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 67,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 220,
+          lightPower: 71,
+          ambient: 62,
+          specular: 12,
+          shininess: 11,
+          rim: 18,
+          emission: 8,
+          depth: 62,
+          exposure: 116,
+          contrast: 106,
+          saturation: 97,
+          toneMap: false,
+        },
+        {
+          name: 'Wet Gouache',
+          colorLeft: '#326a82',
+          colorRight: '#d7a04e',
+          lightColor: '#fff0d6',
+          densityDiffusion: 4,
+          velocityDiffusion: 224,
+          vorticity: 30,
+          splatRadius: 38,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 68,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 312,
+          lightPower: 71,
+          ambient: 65,
+          specular: 24,
+          shininess: 23,
+          rim: 27,
+          emission: 6,
+          depth: 100,
+          exposure: 108,
+          contrast: 112,
+          saturation: 112,
+          toneMap: false,
+        },
+        {
+          name: 'Oxblood Ink',
+          colorLeft: '#572638',
+          colorRight: '#b85465',
+          lightColor: '#ffe0e6',
+          densityDiffusion: 4,
+          velocityDiffusion: 128,
+          vorticity: 34,
+          splatRadius: 27,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 58,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 22,
+          lightPower: 78,
+          ambient: 58,
+          specular: 44,
+          shininess: 37,
+          rim: 29,
+          emission: 9,
+          depth: 118,
+          exposure: 114,
+          contrast: 113,
+          saturation: 108,
+          toneMap: false,
+        },
+        {
+          name: 'Chalk Plume',
+          colorLeft: '#747f82',
+          colorRight: '#e2daca',
+          lightColor: '#fff6e9',
+          densityDiffusion: 19,
+          velocityDiffusion: 57,
+          vorticity: 32,
+          splatRadius: 49,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 65,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 147,
+          lightPower: 65,
+          ambient: 70,
+          specular: 3,
+          shininess: 6,
+          rim: 17,
+          emission: 0,
+          depth: 51,
+          exposure: 122,
+          contrast: 99,
+          saturation: 57,
+          toneMap: true,
+        },
+        {
+          name: 'Graphite Fold',
+          colorLeft: '#292b30',
+          colorRight: '#65676d',
+          lightColor: '#eceef2',
+          densityDiffusion: 8,
+          velocityDiffusion: 192,
+          vorticity: 12,
+          splatRadius: 37,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 73,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 309,
+          lightPower: 87,
+          ambient: 41,
+          specular: 35,
+          shininess: 35,
+          rim: 36,
+          emission: 0,
+          depth: 128,
+          exposure: 111,
+          contrast: 110,
+          saturation: 0,
+          toneMap: false,
+        },
+        {
+          name: 'Black Jade',
+          colorLeft: '#19332d',
+          colorRight: '#3f7565',
+          lightColor: '#b1e4d5',
+          densityDiffusion: 6,
+          velocityDiffusion: 164,
+          vorticity: 14,
+          splatRadius: 34,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 65,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 57,
+          lightPower: 82,
+          ambient: 43,
+          specular: 73,
+          shininess: 62,
+          rim: 34,
+          emission: 5,
+          depth: 124,
+          exposure: 115,
+          contrast: 107,
+          saturation: 85,
+          toneMap: false,
+        },
+        {
+          name: 'Coal Ember',
+          colorLeft: '#37272a',
+          colorRight: '#91533f',
+          lightColor: '#e8ac88',
+          densityDiffusion: 12,
+          velocityDiffusion: 203,
+          vorticity: 20,
+          splatRadius: 22,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 61,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 183,
+          lightPower: 75,
+          ambient: 39,
+          specular: 20,
+          shininess: 25,
+          rim: 48,
+          emission: 16,
+          depth: 113,
+          exposure: 116,
+          contrast: 111,
+          saturation: 102,
+          toneMap: false,
+        },
+        {
+          name: 'Midnight Slate',
+          colorLeft: '#222b43',
+          colorRight: '#536784',
+          lightColor: '#c8d9f7',
+          densityDiffusion: 5,
+          velocityDiffusion: 151,
+          vorticity: 8,
+          splatRadius: 51,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 69,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 246,
+          lightPower: 76,
+          ambient: 52,
+          specular: 30,
+          shininess: 36,
+          rim: 23,
+          emission: 2,
+          depth: 67,
+          exposure: 112,
+          contrast: 104,
+          saturation: 72,
+          toneMap: false,
+        },
+        {
+          name: 'Sepia Shadow',
+          colorLeft: '#332e2a',
+          colorRight: '#756a55',
+          lightColor: '#eadbc0',
+          densityDiffusion: 7,
+          velocityDiffusion: 262,
+          vorticity: 6,
+          splatRadius: 42,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 70,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 112,
+          lightPower: 65,
+          ambient: 57,
+          specular: 11,
+          shininess: 15,
+          rim: 15,
+          emission: 0,
+          depth: 54,
+          exposure: 108,
+          contrast: 102,
+          saturation: 59,
+          toneMap: false,
+        },
+        {
+          name: 'Subwoofer Bloom',
+          colorLeft: '#5227a7',
+          colorRight: '#f34b9c',
+          lightColor: '#e2c2ff',
+          densityDiffusion: 19,
+          velocityDiffusion: 76,
+          vorticity: 37,
+          splatRadius: 63,
+          bloomEnable: true,
+          bloomIntensity: 83,
+          bloomThreshold: 57,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 322,
+          lightPower: 79,
+          ambient: 48,
+          specular: 56,
+          shininess: 34,
+          rim: 54,
+          emission: 44,
+          depth: 102,
+          exposure: 108,
+          contrast: 116,
+          saturation: 123,
+          toneMap: true,
+        },
+        {
+          name: 'Hi-Hat Spray',
+          colorLeft: '#7ff4df',
+          colorRight: '#ffce70',
+          lightColor: '#f9ffdd',
+          densityDiffusion: 36,
+          velocityDiffusion: 176,
+          vorticity: 45,
+          splatRadius: 9,
+          bloomEnable: true,
+          bloomIntensity: 61,
+          bloomThreshold: 48,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 42,
+          lightPower: 77,
+          ambient: 51,
+          specular: 103,
+          shininess: 90,
+          rim: 50,
+          emission: 44,
+          depth: 142,
+          exposure: 114,
+          contrast: 117,
+          saturation: 111,
+          toneMap: true,
+        },
+        {
+          name: 'Tape Echo',
+          colorLeft: '#4da595',
+          colorRight: '#df785c',
+          lightColor: '#ffeacb',
+          densityDiffusion: 2,
+          velocityDiffusion: 9,
+          vorticity: 23,
+          splatRadius: 25,
+          bloomEnable: true,
+          bloomIntensity: 44,
+          bloomThreshold: 58,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 270,
+          lightPower: 65,
+          ambient: 52,
+          specular: 35,
+          shininess: 22,
+          rim: 24,
+          emission: 18,
+          depth: 72,
+          exposure: 119,
+          contrast: 104,
+          saturation: 95,
+          toneMap: true,
+        },
+        {
+          name: 'Staccato Vellum',
+          colorLeft: '#a8a6be',
+          colorRight: '#efe6d0',
+          lightColor: '#f8f3ff',
+          densityDiffusion: 40,
+          velocityDiffusion: 306,
+          vorticity: 7,
+          splatRadius: 20,
+          bloomEnable: false,
+          bloomIntensity: 10,
+          bloomThreshold: 71,
+          sunRaysEnable: false,
+          sunRaysWeight: 30,
+          direction: 200,
+          lightPower: 72,
+          ambient: 63,
+          specular: 22,
+          shininess: 18,
+          rim: 18,
+          emission: 11,
+          depth: 49,
+          exposure: 96,
+          contrast: 115,
+          saturation: 47,
+          toneMap: false,
+        },
+        {
+          name: 'Phase Split',
+          colorLeft: '#fa6440',
+          colorRight: '#525cf5',
+          lightColor: '#eff5ff',
+          densityDiffusion: 13,
+          velocityDiffusion: 42,
+          vorticity: 50,
+          splatRadius: 30,
+          bloomEnable: true,
+          bloomIntensity: 91,
+          bloomThreshold: 66,
+          sunRaysEnable: true,
+          sunRaysWeight: 51,
+          direction: 156,
+          lightPower: 104,
+          ambient: 34,
+          specular: 98,
+          shininess: 72,
+          rim: 70,
+          emission: 47,
+          depth: 157,
+          exposure: 110,
+          contrast: 126,
+          saturation: 151,
+          toneMap: true,
+        },
+      ];
+      const categories = [
+        'Neon & cyberpunk',
+        'Fire, lava & plasma',
+        'Ocean, water & ice',
+        'Space & cosmic',
+        'Aurora & atmosphere',
+        'Metallic & reflective',
+        'Pastel gradients',
+        'Smoke, ink & paint',
+        'Dark & minimalist',
+        'Audio & experimental',
+      ];
+      const slider = (text, min, max, value) => ({ text, type: 'slider', min, max, value });
+      const toggle = (text, value) => ({ text, type: 'bool', value });
+      const combo = (text, labels, value) => ({
+        text,
+        type: 'combo',
+        value,
+        options: labels.map((label, value) => ({ label, value })),
+      });
+      const properties = {
+        audioReact: { order: -2, text: 'Audio reactive', type: 'bool', value: true },
+        sensitivity: {
+          order: -1,
+          text: 'Bass sensitivity (%)',
+          type: 'slider',
+          min: 0,
+          max: 300,
+          value: 100,
+        },
+        midSensitivity: {
+          order: 0,
+          text: 'Midrange sensitivity (%)',
+          type: 'slider',
+          min: 0,
+          max: 300,
+          value: 100,
+        },
+        trebleSensitivity: {
+          order: 1,
+          text: 'Treble sensitivity (%)',
+          type: 'slider',
+          min: 0,
+          max: 300,
+          value: 100,
+        },
+        intensity: {
+          order: 2,
+          text: 'Reaction intensity (%)',
+          type: 'slider',
+          min: 0,
+          max: 200,
+          value: 100,
+        },
+        randomSplats: {
+          order: 3,
+          text: 'Random bursts when quiet',
+          type: 'bool',
+          value: false,
+        },
+        quality: {
+          order: 4,
+          text: 'Fluid quality',
+          type: 'combo',
+          value: 0,
+          options: [
+            { label: 'High', value: 0 },
+            { label: 'Medium', value: 1 },
+            { label: 'Low', value: 2 },
+            { label: 'Very low', value: 3 },
+          ],
+        },
+        simResolution: {
+          order: 5,
+          text: 'Simulation resolution',
+          type: 'combo',
+          value: 2,
+          options: [
+            { label: '32', value: 0 },
+            { label: '64', value: 1 },
+            { label: '128', value: 2 },
+            { label: '256', value: 3 },
+          ],
+        },
+        colorful: { order: 6, text: 'Cycle pointer colors', type: 'bool', value: true },
+        customColor: {
+          order: 7,
+          text: 'Use custom color range',
+          type: 'bool',
+          value: false,
+        },
+        colorLeft: { order: 8, text: 'Start color', type: 'color', value: '1 0 0' },
+        colorRight: { order: 9, text: 'End color', type: 'color', value: '1 1 0' },
+        densityDiffusion: {
+          order: 10,
+          text: 'Density diffusion',
+          type: 'slider',
+          min: 0,
+          max: 40,
+          value: 10,
+        },
+        velocityDiffusion: {
+          order: 11,
+          text: 'Velocity diffusion',
+          type: 'slider',
+          min: 0,
+          max: 400,
+          value: 20,
+        },
+        pressure: {
+          order: 12,
+          text: 'Pressure',
+          type: 'slider',
+          min: 0,
+          max: 100,
+          value: 80,
+        },
+        vorticity: {
+          order: 13,
+          text: 'Vorticity',
+          type: 'slider',
+          min: 0,
+          max: 50,
+          value: 30,
+        },
+        splatRadius: {
+          order: 14,
+          text: 'Burst radius',
+          type: 'slider',
+          min: 1,
+          max: 100,
+          value: 25,
+        },
+        shading: { order: 15, text: 'Shading', type: 'bool', value: true },
+        bloomEnable: { order: 16, text: 'Bloom', type: 'bool', value: true },
+        bloomIntensity: {
+          order: 17,
+          text: 'Bloom intensity',
+          type: 'slider',
+          min: 10,
+          max: 200,
+          value: 80,
+        },
+        bloomThreshold: {
+          order: 18,
+          text: 'Bloom threshold',
+          type: 'slider',
+          min: 0,
+          max: 100,
+          value: 60,
+        },
+        sunRaysEnable: { order: 19, text: 'Sunrays', type: 'bool', value: true },
+        sunRaysWeight: {
+          order: 20,
+          text: 'Sunray weight',
+          type: 'slider',
+          min: 30,
+          max: 100,
+          value: 100,
+        },
+        backgroundColor: {
+          order: 21,
+          text: 'Background color',
+          type: 'color',
+          value: '0 0 0',
+        },
+        backgroundFile: { text: 'Image path in wallpaper folder', type: 'file', value: '' },
+        backgroundOpacity: slider('Image opacity (%)', 0, 100, 100),
+        backgroundFit: {
+          order: 23,
+          text: 'Background fit',
+          type: 'combo',
+          value: 2,
+          options: [
+            { label: 'Contain', value: 0 },
+            { label: 'Cover', value: 1 },
+            { label: 'Fill', value: 2 },
+            { label: 'Original size', value: 3 },
+          ],
+        },
+        preset: combo('Preset', ['Original', ...themes.map((t) => t.name)], 0),
+        profile: combo('Performance', ['Custom', 'Power saver', 'Balanced', 'High', 'Ultra'], 0),
+        frameLimit: combo('Frame limit', ['Display rate', '30 FPS', '60 FPS', '120 FPS'], 0),
+        studio: toggle('Studio lighting', false),
+        direction: slider('Light direction (°)', 0, 360, 45),
+        lightColor: { text: 'Light color', type: 'color', value: '1 1 1' },
+        lightPower: slider('Directional (%)', 0, 200, 85),
+        ambient: slider('Ambient (%)', 0, 150, 55),
+        specular: slider('Specular (%)', 0, 180, 35),
+        shininess: slider('Shininess', 2, 96, 32),
+        rim: slider('Rim light (%)', 0, 150, 20),
+        emission: slider('Emission (%)', 0, 120, 0),
+        depth: slider('Surface depth (%)', 10, 200, 100),
+        exposure: slider('Exposure (%)', 30, 200, 100),
+        contrast: slider('Contrast (%)', 50, 160, 100),
+        saturation: slider('Saturation (%)', 0, 200, 100),
+        toneMap: toggle('Reinhard tone mapping', false),
+      };
+      const groups = {
+        Presets: ['preset'],
+        'Fluid motion': [
+          'densityDiffusion',
+          'velocityDiffusion',
+          'pressure',
+          'vorticity',
+          'splatRadius',
+        ],
+        Colors: ['colorful', 'customColor', 'colorLeft', 'colorRight'],
+        Lighting: [
+          'shading',
+          'studio',
+          'direction',
+          'lightColor',
+          'lightPower',
+          'ambient',
+          'depth',
+          'specular',
+          'shininess',
+          'rim',
+          'emission',
+          'exposure',
+          'contrast',
+          'saturation',
+          'toneMap',
+          'bloomEnable',
+          'bloomIntensity',
+          'bloomThreshold',
+          'sunRaysEnable',
+          'sunRaysWeight',
+        ],
+        Background: ['backgroundColor', 'backgroundFile', 'backgroundFit', 'backgroundOpacity'],
+        Audio: [
+          'audioReact',
+          'sensitivity',
+          'midSensitivity',
+          'trebleSensitivity',
+          'intensity',
+          'randomSplats',
+        ],
+        Performance: ['profile', 'quality', 'simResolution', 'frameLimit'],
+      };
+      const visualKeys = [...groups['Fluid motion'], ...groups.Colors, ...groups.Lighting];
+      const propertyOrder = Object.values(groups).flat();
+      propertyOrder.forEach((key, order) => {
+        properties[key].order = order;
+      });
+      const defaults = Object.fromEntries(Object.entries(properties).map(([k, p]) => [k, p.value]));
+      const canvas = document.getElementsByTagName('canvas')[0];
+      resizeCanvas();
+
+      let config = {
+        SIM_RESOLUTION: 128,
+        DYE_RESOLUTION: 1024,
+        DENSITY_DISSIPATION: 1,
+        VELOCITY_DISSIPATION: 0.2,
+        PRESSURE: 0.8,
+        PRESSURE_ITERATIONS: 20,
+        CURL: 30,
+        SPLAT_RADIUS: 0.25,
+        SPLAT_FORCE: 6000,
+        SHADING: true,
+        COLORFUL: true,
+        COLOR_UPDATE_SPEED: 10,
+        PAUSED: false,
+        BACK_COLOR: { r: 0, g: 0, b: 0 },
+        TRANSPARENT: false,
+        BLOOM: true,
+        BLOOM_ITERATIONS: 8,
+        BLOOM_RESOLUTION: 256,
+        BLOOM_INTENSITY: 0.8,
+        BLOOM_THRESHOLD: 0.6,
+        BLOOM_SOFT_KNEE: 0.7,
+        SUNRAYS: true,
+        SUNRAYS_RESOLUTION: 196,
+        SUNRAYS_WEIGHT: 1.0,
+        CUSTOM_COLOR: false,
+      };
+
+      let audioEnabled = !touchOnly;
+      // frame-rust sends 64 logarithmic bins per side, from 25 Hz to 16 kHz.
+      const ranges = [
+        { end: 20, threshold: 0.065, cooldown: 145, radius: 1, gain: 1 }, // bass, below 190 Hz
+        { end: 46, threshold: 0.045, cooldown: 115, radius: 0.5, gain: 1 }, // mids, up to 2.6 kHz
+        { end: 64, threshold: 0.035, cooldown: 85, radius: 0.16, gain: 1 }, // treble
+      ];
+      // The five experimental palettes shape burst geometry, never capture gains.
+      const audioAccents = [
+        [1.8, 0.75, 0.6],
+        [0.65, 0.75, 2.3],
+        [0.8, 1.7, 1.2],
+        [0.55, 0.5, 0.7],
+        [1.4, 0.55, 1.8],
+      ];
+      let intensity = 1;
+      let hostPaused = false;
+      let lastBurst = performance.now();
+      let stopped = false;
+      let frameId = 0;
+      let buffersDirty = false;
+      let shaderDirty = false;
+      let captureEpoch = 0;
+      let lastSound = -Infinity;
+      let lastSample = -Infinity;
+      const channels = [0, 64].map((offset) => ({
+        offset,
+        direction: offset === 0 ? 1 : -1,
+        envelopes: ranges.map(() => ({ level: 0, baseline: 0, nextBurst: 0, strength: 0 })),
+      }));
+
+      function resetAudio() {
+        for (const channel of channels) {
+          for (const env of channel.envelopes) {
+            env.level = env.baseline = env.nextBurst = env.strength = 0;
+          }
+        }
+        lastSound = lastSample = -Infinity;
+      }
+
+      function onSpectrum(bands) {
+        if (
+          stopped ||
+          !audioEnabled ||
+          hostPaused ||
+          document.hidden ||
+          config.PAUSED ||
+          !intensity ||
+          bands?.length !== 128
+        )
+          return;
+        const now = performance.now();
+        // The host stops sending frames during silence. Don't keep a stale noise floor.
+        if (now - lastSample > 350) resetAudio();
+        const dt = Math.min(100, now - lastSample);
+        lastSample = now;
+        const attack = 1 - Math.exp(-dt / 32);
+        const release = 1 - Math.exp(-dt / 95);
+        const follow = 1 - Math.exp(-dt / 320);
+        for (const channel of channels) {
+          let start = channel.offset;
+          for (let band = 0; band < ranges.length; band++) {
+            const range = ranges[band];
+            const env = channel.envelopes[band];
+            const end = channel.offset + range.end;
+            let power = 0;
+            for (let i = start; i < end; i++) {
+              const sample = Number.isFinite(bands[i]) ? Math.max(0, Math.min(1, bands[i])) : 0;
+              power += sample * sample;
+            }
+            const energy = Math.sqrt(power / (end - start));
+            start = end;
+            if (energy > 0.025) lastSound = now;
+            env.level += (energy - env.level) * (energy > env.level ? attack : release);
+            const rise = env.level - env.baseline;
+            env.baseline += rise * follow;
+            if (
+              now >= env.nextBurst &&
+              rise * range.gain > range.threshold &&
+              energy >= env.level
+            ) {
+              env.strength = Math.min(1, rise * 2.4) * intensity;
+              env.nextBurst = now + range.cooldown;
+            }
+          }
+        }
+      }
+
+      function emitBurst(band, strength, direction) {
+        const color = generateColor();
+        const dyeAmount = 2 + 8 * strength;
+        color.r *= dyeAmount;
+        color.g *= dyeAmount;
+        color.b *= dyeAmount;
+        const x = 0.5 - direction * (0.12 + Math.random() * 0.29);
+        const speed = 120 + strength * 560;
+        const accents = audioAccents[properties.preset.value - 46];
+        const radius = config.SPLAT_RADIUS * ranges[band].radius * (accents?.[band] ?? 1);
+        if (band === 0) {
+          splat(
+            x,
+            0.17 + Math.random() * 0.66,
+            direction * speed,
+            (Math.random() - 0.5) * speed * 1.6,
+            color,
+            radius
+          );
+        } else if (band === 1) {
+          splat(
+            x,
+            0.12 + Math.random() * 0.32,
+            direction * speed * 0.35,
+            speed * 0.85,
+            color,
+            radius
+          );
+        } else {
+          splat(
+            x,
+            0.58 + Math.random() * 0.34,
+            direction * speed * 0.48,
+            (Math.random() - 0.5) * speed,
+            color,
+            radius
+          );
+        }
+      }
+
+      const colorRange = [hexToRgb('#ff0000'), hexToRgb('#ffff00')];
+      const backdrop = byId('backdrop');
+      const controls = new Map();
+      const hostValues = new Map();
+      let imageGeneration = 0;
+      let imageURL = '';
+      let pendingImage = null;
+      const imageLimit = 16 * 1024 * 1024;
+      const profileSizes = [null, [2, 1], [1, 2], [0, 2], [0, 3]];
+      let modified = false;
+
+      function imageStatus(text) {
+        const status = byId('imageStatus');
+        if (status) status.textContent = text;
+      }
+      function cancelImage() {
+        imageGeneration++;
+        if (pendingImage) {
+          pendingImage.onerror();
+          pendingImage.removeAttribute('src');
+          pendingImage = null;
+        }
+      }
+      function removeImage() {
+        cancelImage();
+        backdrop.style.backgroundImage = '';
+        if (imageURL.startsWith('blob:')) URL.revokeObjectURL(imageURL);
+        imageURL = '';
+        config.TRANSPARENT = false;
+        imageStatus('No image selected');
+        requestDraw();
+      }
+      async function loadImage(input) {
+        cancelImage();
+        const generation = imageGeneration;
+        let url;
+        if (typeof input === 'string') {
+          if (!input) return removeImage();
+          const parts = input.replaceAll('\\', '/').split('/');
+          if (
+            !wallpaper ||
+            parts.some((s) => !s || s === '.' || s === '..' || s.includes(':')) ||
+            !/\.(png|jpe?g|webp)$/i.test(input)
+          )
+            return;
+          url = new URL(parts.map(encodeURIComponent).join('/'), location.href).href;
+        } else {
+          if (
+            !input.size ||
+            input.size > imageLimit ||
+            !['image/png', 'image/jpeg', 'image/webp'].includes(input.type)
+          ) {
+            imageStatus('Choose a PNG, JPEG or WebP up to 16 MiB.');
+            return;
+          }
+          url = URL.createObjectURL(input);
+        }
+        const image = new Image();
+        pendingImage = image;
+        imageStatus('Loading image…');
+        try {
+          const ready = new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = reject;
+          });
+          image.src = url;
+          await ready;
+          if (generation !== imageGeneration) return;
+          if (
+            image.naturalWidth > 8192 ||
+            image.naturalHeight > 8192 ||
+            image.naturalWidth * image.naturalHeight > 32000000
+          ) {
+            imageStatus('Choose an image up to 32 MP and 8192 pixels per side.');
+            return;
+          }
+          await image.decode();
+          if (generation !== imageGeneration) return;
+          backdrop.style.backgroundImage = `url("${url}")`;
+          if (imageURL.startsWith('blob:')) URL.revokeObjectURL(imageURL);
+          imageURL = url;
+          config.TRANSPARENT = properties.backgroundOpacity.value > 0;
+          imageStatus(input.name || input);
+          requestDraw();
+        } catch (error) {
+          if (generation === imageGeneration) imageStatus('Could not decode this image.');
+        } finally {
+          if (pendingImage === image) pendingImage = null;
+          if (url !== imageURL && url.startsWith('blob:')) URL.revokeObjectURL(url);
+        }
+      }
+
+      function validated(p, raw) {
+        if (p.type === 'bool') return typeof raw === 'boolean' ? raw : null;
+        if (p.type === 'file') return typeof raw === 'string' ? raw.trim() : null;
+        if (p.type === 'color') {
+          if (typeof raw !== 'string') return null;
+          if (/^#[0-9a-f]{6}$/i.test(raw)) return hostColor(raw);
+          const rgb = raw.trim().split(/\s+/).map(Number);
+          return rgb.length === 3 && rgb.every(Number.isFinite)
+            ? rgb.map((c) => Math.max(0, Math.min(1, c))).join(' ')
+            : null;
+        }
+        if (typeof raw !== 'number' && !(typeof raw === 'string' && raw.trim())) return null;
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return null;
+        if (p.type === 'combo') return p.options.some((o) => o.value === n) ? n : null;
+        return Math.max(p.min, Math.min(p.max, Math.round(n)));
+      }
+      function hostColor(hex) {
+        return Object.values(hexToRgb(hex))
+          .map((v) => v / 255)
+          .join(' ');
+      }
+      function setValue(key, raw) {
+        const p = properties[key];
+        const value = validated(p, raw);
+        if (value === null || p.value === value) return;
+        p.value = value;
+        applySetting(key, value);
+        if (groups.Lighting.includes(key)) lightDirty = true;
+        if (key === 'studio' || key === 'shading') showLightingControls();
+        controls.get(key)?.();
+        requestDraw();
+      }
+      function chooseTheme(index) {
+        const theme = themes[index - 1];
+        properties.preset.value = index;
+        for (const k of visualKeys) {
+          let value = theme?.[k] ?? defaults[k];
+          if (theme && (k === 'customColor' || k === 'studio')) value = true;
+          setValue(k, value);
+        }
+        modified = false;
+        controls.get('preset')?.();
+        // A new palette should be visible immediately, even on a paused canvas.
+        clearDye = true;
+        requestDraw();
+      }
+      let clearDye = false;
+      function change(key, value) {
+        if (key === 'preset') return chooseTheme(value);
+        if (key === 'profile') {
+          const sizes = profileSizes[value];
+          if (sizes) {
+            setValue('quality', sizes[0]);
+            setValue('simResolution', sizes[1]);
+          }
+        } else if (key === 'quality' || key === 'simResolution') setValue('profile', 0);
+        setValue(key, value);
+        if (visualKeys.includes(key)) {
+          modified = true;
+          controls.get('preset')?.();
+        }
+      }
+      function applyHostValues(incoming) {
+        if (stopped || !incoming) return;
+        const first = hostValues.size === 0;
+        // A host may resend the entire project after each edit. Apply only changed
+        // fields, with the preset first and explicit overrides last.
+        for (const key of propertyOrder) {
+          if (!Object.hasOwn(incoming, key)) continue;
+          const value = validated(properties[key], incoming[key]?.value);
+          if (value === null || hostValues.get(key) === value) continue;
+          hostValues.set(key, value);
+          if (first && defaults[key] === value) continue;
+          change(key, value);
+        }
+      }
+
+      function fromHostColor(value) {
+        return (
+          '#' +
+          value
+            .split(' ')
+            .map((c) =>
+              Math.round(Number(c) * 255)
+                .toString(16)
+                .padStart(2, '0')
+            )
+            .join('')
+        );
+      }
+
+      function applySetting(name, val) {
+        switch (name) {
+          case 'quality': {
+            const resolution = [1024, 512, 256, 128][val];
+            if (
+              config.DYE_RESOLUTION !== resolution &&
+              (ext.supportLinearFiltering || resolution <= 512)
+            ) {
+              config.DYE_RESOLUTION = resolution;
+              buffersDirty = true;
+            }
+            break;
+          }
+          case 'simResolution': {
+            const resolution = [32, 64, 128, 256][val];
+            if (config.SIM_RESOLUTION !== resolution) {
+              config.SIM_RESOLUTION = resolution;
+              buffersDirty = true;
+            }
+            break;
+          }
+          case 'densityDiffusion':
+            config.DENSITY_DISSIPATION = val / 10;
+            break;
+          case 'velocityDiffusion':
+            config.VELOCITY_DISSIPATION = val / 100;
+            break;
+          case 'pressure':
+            config.PRESSURE = val / 100;
+            break;
+          case 'vorticity':
+            config.CURL = val;
+            break;
+          case 'splatRadius':
+            config.SPLAT_RADIUS = val / 100;
+            break;
+          case 'shading':
+            config.SHADING = val && !!ext.supportLinearFiltering;
+            shaderDirty = true;
+            break;
+          case 'studio':
+            shaderDirty = true;
+            break;
+          case 'colorful':
+            config.COLORFUL = val;
+            break;
+          case 'bloomEnable':
+            config.BLOOM = val && !!ext.supportLinearFiltering;
+            buffersDirty = shaderDirty = true;
+            break;
+          case 'bloomIntensity':
+            config.BLOOM_INTENSITY = val / 100;
+            break;
+          case 'bloomThreshold':
+            config.BLOOM_THRESHOLD = val / 100;
+            break;
+          case 'sunRaysEnable':
+            config.SUNRAYS = val && !!ext.supportLinearFiltering;
+            buffersDirty = shaderDirty = true;
+            break;
+          case 'sunRaysWeight':
+            config.SUNRAYS_WEIGHT = val / 100;
+            break;
+          case 'backgroundColor':
+            setBackgroundColor(fromHostColor(val));
+            break;
+          case 'backgroundFit':
+            setBackgroundFit(val);
+            break;
+          case 'backgroundFile':
+            loadImage(val);
+            break;
+          case 'backgroundOpacity':
+            backdrop.style.opacity = val / 100;
+            config.TRANSPARENT = !!imageURL && val > 0;
+            break;
+          case 'audioReact':
+            audioEnabled = val;
+            resetAudio();
+            break;
+          case 'sensitivity':
+            ranges[0].gain = val / 100;
+            break;
+          case 'midSensitivity':
+            ranges[1].gain = val / 100;
+            break;
+          case 'trebleSensitivity':
+            ranges[2].gain = val / 100;
+            break;
+          case 'intensity':
+            intensity = val / 100;
+            resetAudio();
+            break;
+          case 'colorLeft':
+            colorRange[0] = hexToRgb(fromHostColor(val));
+            break;
+          case 'colorRight':
+            colorRange[1] = hexToRgb(fromHostColor(val));
+            break;
+          case 'customColor':
+            config.CUSTOM_COLOR = val;
+            break;
+        }
+      }
+
+      function setBackgroundColor(hex) {
+        const tmp = hexToRgb(hex);
+        config.BACK_COLOR.r = tmp.r;
+        config.BACK_COLOR.g = tmp.g;
+        config.BACK_COLOR.b = tmp.b;
+        document.body.style.backgroundColor = hex;
+      }
+
+      function setBackgroundFit(index) {
+        backdrop.style.backgroundSize = ['contain', 'cover', '100% 100%', 'auto'][index];
+      }
+
+      function hexToRgb(hex) {
+        let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result
+          ? {
+              r: parseInt(result[1], 16),
+              g: parseInt(result[2], 16),
+              b: parseInt(result[3], 16),
+            }
+          : null;
+      }
+
+      function pointerPrototype() {
+        this.id = -1;
+        this.texcoordX = 0;
+        this.texcoordY = 0;
+        this.prevTexcoordX = 0;
+        this.prevTexcoordY = 0;
+        this.deltaX = 0;
+        this.deltaY = 0;
+        this.down = false;
+        this.moved = false;
+        this.color = [30, 0, 300];
+      }
+
+      let pointers = [];
+      let splatStack = [];
+      pointers.push(new pointerPrototype());
+
+      const { gl, ext } = getWebGLContext(canvas);
+
+      if (touchOnly) config.DYE_RESOLUTION = 512;
+      if (!ext.supportLinearFiltering) {
+        config.DYE_RESOLUTION = 512;
+        config.SHADING = false;
+        config.BLOOM = false;
+        config.SUNRAYS = false;
+      }
+
+      function getWebGLContext(canvas) {
+        const params = {
+          alpha: true,
+          depth: false,
+          stencil: false,
+          antialias: false,
+          preserveDrawingBuffer: false,
+        };
+
+        let gl = canvas.getContext('webgl2', params);
+        const isWebGL2 = !!gl;
+        if (!isWebGL2)
+          gl =
+            canvas.getContext('webgl', params) || canvas.getContext('experimental-webgl', params);
+
+        if (!gl) throw new Error('WebGL unavailable');
+        let halfFloat;
+        let supportLinearFiltering;
+        if (isWebGL2) {
+          gl.getExtension('EXT_color_buffer_float') ||
+            gl.getExtension('EXT_color_buffer_half_float');
+          // WebGL 2 supports linear filtering of half-float textures natively.
+          supportLinearFiltering = true;
+        } else {
+          halfFloat = gl.getExtension('OES_texture_half_float');
+          supportLinearFiltering = gl.getExtension('OES_texture_half_float_linear');
+        }
+
+        gl.clearColor(0.0, 0.0, 0.0, 1.0);
+
+        const halfFloatTexType = isWebGL2 ? gl.HALF_FLOAT : halfFloat.HALF_FLOAT_OES;
+        let formatRGBA;
+        let formatRG;
+        let formatR;
+
+        if (isWebGL2) {
+          formatRGBA = getSupportedFormat(gl, gl.RGBA16F, gl.RGBA, halfFloatTexType);
+          formatRG = getSupportedFormat(gl, gl.RG16F, gl.RG, halfFloatTexType);
+          formatR = getSupportedFormat(gl, gl.R16F, gl.RED, halfFloatTexType);
+        } else {
+          formatRGBA = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
+          formatRG = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
+          formatR = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
+        }
+
+        return {
+          gl,
+          ext: {
+            formatRGBA,
+            formatRG,
+            formatR,
+            halfFloatTexType,
+            supportLinearFiltering,
+          },
+        };
+      }
+
+      function getSupportedFormat(gl, internalFormat, format, type) {
+        if (!supportRenderTextureFormat(gl, internalFormat, format, type)) {
+          switch (internalFormat) {
+            case gl.R16F:
+              return getSupportedFormat(gl, gl.RG16F, gl.RG, type);
+            case gl.RG16F:
+              return getSupportedFormat(gl, gl.RGBA16F, gl.RGBA, type);
+            default:
+              return null;
+          }
+        }
+
+        return {
+          internalFormat,
+          format,
+        };
+      }
+
+      function supportRenderTextureFormat(gl, internalFormat, format, type) {
+        let texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, 4, 4, 0, format, type, null);
+
+        let fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+
+        const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(texture);
+        return status === gl.FRAMEBUFFER_COMPLETE;
+      }
+
+      class Material {
+        constructor(vertexShader, fragmentShaderSource) {
+          this.vertexShader = vertexShader;
+          this.fragmentShaderSource = fragmentShaderSource;
+          this.programs = new Map();
+          this.activeProgram = null;
+          this.uniforms = [];
+        }
+
+        setKeywords(keywords) {
+          const key = keywords.join(' ');
+          let variant = this.programs.get(key);
+          if (!variant) {
+            const fragment = compileShader(gl.FRAGMENT_SHADER, this.fragmentShaderSource, keywords);
+            variant = new Program(this.vertexShader, fragment);
+            gl.deleteShader(fragment);
+            this.programs.set(key, variant);
+          }
+          this.uniforms = variant.uniforms;
+          this.activeProgram = variant.program;
+        }
+
+        bind() {
+          gl.useProgram(this.activeProgram);
+        }
+      }
+
+      class Program {
+        constructor(vertexShader, fragmentShader) {
+          this.uniforms = {};
+          this.program = createProgram(vertexShader, fragmentShader);
+          this.uniforms = getUniforms(this.program);
+        }
+
+        bind() {
+          gl.useProgram(this.program);
+        }
+      }
+
+      function createProgram(vertexShader, fragmentShader) {
+        let program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw gl.getProgramInfoLog(program);
+
+        return program;
+      }
+
+      function getUniforms(program) {
+        let uniforms = [];
+        let uniformCount = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < uniformCount; i++) {
+          let uniformName = gl.getActiveUniform(program, i).name;
+          uniforms[uniformName] = gl.getUniformLocation(program, uniformName);
+        }
+        return uniforms;
+      }
+
+      function compileShader(type, source, keywords) {
+        source = addKeywords(source, keywords);
+
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(shader);
+
+        return shader;
+      }
+
+      function addKeywords(source, keywords) {
+        if (keywords == null) return source;
+        let keywordsString = '';
+        keywords.forEach((keyword) => {
+          keywordsString += '#define ' + keyword + '\n';
+        });
+        return keywordsString + source;
+      }
+
+      const baseVertexShader = compileShader(
+        gl.VERTEX_SHADER,
+        `
+          precision highp float;
+
+          attribute vec2 aPosition;
+          varying vec2 vUv;
+          varying vec2 vL;
+          varying vec2 vR;
+          varying vec2 vT;
+          varying vec2 vB;
+          uniform vec2 texelSize;
+
+          void main() {
+            vUv = aPosition * 0.5 + 0.5;
+            vL = vUv - vec2(texelSize.x, 0.0);
+            vR = vUv + vec2(texelSize.x, 0.0);
+            vT = vUv + vec2(0.0, texelSize.y);
+            vB = vUv - vec2(0.0, texelSize.y);
+            gl_Position = vec4(aPosition, 0.0, 1.0);
+          }
+        `
+      );
+
+      const blurVertexShader = compileShader(
+        gl.VERTEX_SHADER,
+        `
+          precision highp float;
+
+          attribute vec2 aPosition;
+          varying vec2 vUv;
+          varying vec2 vL;
+          varying vec2 vR;
+          uniform vec2 texelSize;
+
+          void main() {
+            vUv = aPosition * 0.5 + 0.5;
+            float offset = 1.33333333;
+            vL = vUv - texelSize * offset;
+            vR = vUv + texelSize * offset;
+            gl_Position = vec4(aPosition, 0.0, 1.0);
+          }
+        `
+      );
+
+      const blurShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying vec2 vUv;
+          varying vec2 vL;
+          varying vec2 vR;
+          uniform sampler2D uTexture;
+
+          void main() {
+            vec4 sum = texture2D(uTexture, vUv) * 0.29411764;
+            sum += texture2D(uTexture, vL) * 0.35294117;
+            sum += texture2D(uTexture, vR) * 0.35294117;
+            gl_FragColor = sum;
+          }
+        `
+      );
+
+      const copyShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying highp vec2 vUv;
+          uniform sampler2D uTexture;
+
+          void main() {
+            gl_FragColor = texture2D(uTexture, vUv);
+          }
+        `
+      );
+
+      const displayShaderSource = `
+        precision highp float;
+        precision highp sampler2D;
+
+        varying vec2 vUv;
+        varying vec2 vL;
+        varying vec2 vR;
+        varying vec2 vT;
+        varying vec2 vB;
+        uniform sampler2D uTexture;
+        uniform sampler2D uBloom;
+        uniform sampler2D uSunrays;
+        uniform sampler2D uDithering;
+        uniform vec4 background;
+        #ifdef STUDIO
+          uniform vec3 lightDir;
+          uniform vec3 lightTint;
+          uniform vec4 lighting; // ambient, directional, specular, shininess
+          uniform vec4 finish;   // depth, rim, emission, exposure
+          uniform vec3 grading;  // saturation, contrast, tone mapping
+        #endif
+        uniform vec2 ditherScale;
+        uniform vec2 texelSize;
+
+        vec3 linearToGamma(vec3 color) {
+          color = max(color, vec3(0));
+          return max(1.055 * pow(color, vec3(0.416666667)) - 0.055, vec3(0));
+        }
+
+        void main() {
+          vec3 c = texture2D(uTexture, vUv).rgb;
+
+          #ifdef SHADING
+            vec3 lc = texture2D(uTexture, vL).rgb;
+            vec3 rc = texture2D(uTexture, vR).rgb;
+            vec3 tc = texture2D(uTexture, vT).rgb;
+            vec3 bc = texture2D(uTexture, vB).rgb;
+
+            float dx = length(rc) - length(lc);
+            float dy = length(tc) - length(bc);
+
+            #ifdef STUDIO
+              vec3 n = normalize(vec3(vec2(dx, dy) * finish.x, length(texelSize)));
+              float edge = 1.0 - n.z;
+              float mask = min(1.0, 3.0 * max(c.r, max(c.g, c.b)));
+              float shine = 0.0;
+              if (lighting.z > 0.0) {
+                vec3 halfDir = normalize(lightDir + vec3(0.0, 0.0, 1.0));
+                shine = lighting.z * pow(max(dot(n, halfDir), 0.0), lighting.w);
+              }
+              c *= lighting.x + lightTint * lighting.y * max(dot(n, lightDir), 0.0) + finish.z;
+              c += mask * lightTint * (shine + finish.y * edge * edge);
+            #else
+              vec3 n = normalize(vec3(dx, dy, length(texelSize)));
+              c *= clamp(n.z + 0.7, 0.7, 1.0);
+            #endif
+          #elif defined(STUDIO)
+            c *= 1.0 + finish.z;
+          #endif
+
+          #ifdef BLOOM
+            vec3 bloom = texture2D(uBloom, vUv).rgb;
+          #endif
+
+          #ifdef SUNRAYS
+            float sunrays = texture2D(uSunrays, vUv).r;
+            c *= sunrays;
+            #ifdef BLOOM
+              bloom *= sunrays;
+            #endif
+          #endif
+
+          #ifdef BLOOM
+            float noise = texture2D(uDithering, vUv * ditherScale).r;
+            noise = noise * 2.0 - 1.0;
+            bloom += noise / 255.0;
+            #ifdef STUDIO
+              c += max(bloom, vec3(0.0));
+            #else
+              c += linearToGamma(bloom);
+            #endif
+          #endif
+
+          #ifdef STUDIO
+            c *= finish.w;
+            float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            c = max(mix(vec3(luma), c, grading.x), vec3(0.0));
+            if (grading.z > 0.5) c /= 1.0 + c;
+            c = linearToGamma(c);
+            c = max((c - 0.5) * grading.y + 0.5, vec3(0.0)) * min(1.0, luma * 200.0);
+          #endif
+          float a = max(c.r, max(c.g, c.b));
+          gl_FragColor = vec4(c, a) + background * (1.0 - min(a, 1.0));
+        }
+      `;
+
+      const bloomPrefilterShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying vec2 vUv;
+          uniform sampler2D uTexture;
+          uniform vec3 curve;
+          uniform float threshold;
+
+          void main() {
+            vec3 c = texture2D(uTexture, vUv).rgb;
+            float br = max(c.r, max(c.g, c.b));
+            float rq = clamp(br - curve.x, 0.0, curve.y);
+            rq = curve.z * rq * rq;
+            c *= max(rq, br - threshold) / max(br, 0.0001);
+            gl_FragColor = vec4(c, 0.0);
+          }
+        `
+      );
+
+      const bloomBlurShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying vec2 vL;
+          varying vec2 vR;
+          varying vec2 vT;
+          varying vec2 vB;
+          uniform sampler2D uTexture;
+
+          void main() {
+            vec4 sum = vec4(0.0);
+            sum += texture2D(uTexture, vL);
+            sum += texture2D(uTexture, vR);
+            sum += texture2D(uTexture, vT);
+            sum += texture2D(uTexture, vB);
+            sum *= 0.25;
+            gl_FragColor = sum;
+          }
+        `
+      );
+
+      const bloomFinalShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying vec2 vL;
+          varying vec2 vR;
+          varying vec2 vT;
+          varying vec2 vB;
+          uniform sampler2D uTexture;
+          uniform float intensity;
+
+          void main() {
+            vec4 sum = vec4(0.0);
+            sum += texture2D(uTexture, vL);
+            sum += texture2D(uTexture, vR);
+            sum += texture2D(uTexture, vT);
+            sum += texture2D(uTexture, vB);
+            sum *= 0.25;
+            gl_FragColor = sum * intensity;
+          }
+        `
+      );
+
+      const sunraysMaskShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision highp float;
+          precision highp sampler2D;
+
+          varying vec2 vUv;
+          uniform sampler2D uTexture;
+
+          void main() {
+            vec4 c = texture2D(uTexture, vUv);
+            float br = max(c.r, max(c.g, c.b));
+            c.a = 1.0 - min(max(br * 20.0, 0.0), 0.8);
+            gl_FragColor = c;
+          }
+        `
+      );
+
+      const sunraysShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision highp float;
+          precision highp sampler2D;
+
+          varying vec2 vUv;
+          uniform sampler2D uTexture;
+          uniform float weight;
+
+          #define ITERATIONS 16
+
+          void main() {
+            float Density = 0.3;
+            float Decay = 0.95;
+            float Exposure = 0.7;
+
+            vec2 coord = vUv;
+            vec2 dir = vUv - 0.5;
+
+            dir *= 1.0 / float(ITERATIONS) * Density;
+            float illuminationDecay = 1.0;
+
+            float color = texture2D(uTexture, vUv).a;
+
+            for (int i = 0; i < ITERATIONS; i++) {
+              coord -= dir;
+              float col = texture2D(uTexture, coord).a;
+              color += col * illuminationDecay * weight;
+              illuminationDecay *= Decay;
+            }
+
+            gl_FragColor = vec4(color * Exposure, 0.0, 0.0, 1.0);
+          }
+        `
+      );
+
+      const splatShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision highp float;
+          precision highp sampler2D;
+
+          varying vec2 vUv;
+          uniform float aspectRatio;
+          uniform vec3 color;
+          uniform vec2 point;
+          uniform float radius;
+
+          void main() {
+            vec2 p = vUv - point.xy;
+            p.x *= aspectRatio;
+            vec3 splat = exp(-dot(p, p) / radius) * color;
+            gl_FragColor = vec4(splat, 1.0);
+          }
+        `
+      );
+
+      const advectionShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision highp float;
+          precision highp sampler2D;
+
+          varying vec2 vUv;
+          uniform sampler2D uVelocity;
+          uniform sampler2D uSource;
+          uniform vec2 texelSize;
+          uniform vec2 dyeTexelSize;
+          uniform float dt;
+          uniform float dissipation;
+          uniform bool writeSunMask;
+
+          vec4 bilerp(sampler2D sam, vec2 uv, vec2 tsize) {
+            vec2 st = uv / tsize - 0.5;
+
+            vec2 iuv = floor(st);
+            vec2 fuv = fract(st);
+
+            vec4 a = texture2D(sam, (iuv + vec2(0.5, 0.5)) * tsize);
+            vec4 b = texture2D(sam, (iuv + vec2(1.5, 0.5)) * tsize);
+            vec4 c = texture2D(sam, (iuv + vec2(0.5, 1.5)) * tsize);
+            vec4 d = texture2D(sam, (iuv + vec2(1.5, 1.5)) * tsize);
+
+            return mix(mix(a, b, fuv.x), mix(c, d, fuv.x), fuv.y);
+          }
+
+          void main() {
+            #ifdef MANUAL_FILTERING
+              vec2 coord = vUv - dt * bilerp(uVelocity, vUv, texelSize).xy * texelSize;
+              vec4 result = bilerp(uSource, coord, dyeTexelSize);
+            #else
+              vec2 coord = vUv - dt * texture2D(uVelocity, vUv).xy * texelSize;
+              vec4 result = texture2D(uSource, coord);
+            #endif
+            float decay = 1.0 + dissipation * dt;
+            result /= decay;
+            // Dye alpha is otherwise unused. Store the mask while RGB is still in registers.
+            if (writeSunMask) {
+              float br = max(result.r, max(result.g, result.b));
+              result.a = 1.0 - clamp(br * 20.0, 0.0, 0.8);
+            }
+            gl_FragColor = result;
+          }
+        `,
+        ext.supportLinearFiltering ? null : ['MANUAL_FILTERING']
+      );
+
+      const divergenceShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying highp vec2 vUv;
+          varying highp vec2 vL;
+          varying highp vec2 vR;
+          varying highp vec2 vT;
+          varying highp vec2 vB;
+          uniform sampler2D uVelocity;
+
+          void main() {
+            float L = texture2D(uVelocity, vL).x;
+            float R = texture2D(uVelocity, vR).x;
+            float T = texture2D(uVelocity, vT).y;
+            float B = texture2D(uVelocity, vB).y;
+
+            vec2 C = texture2D(uVelocity, vUv).xy;
+            if (vL.x < 0.0) {
+              L = -C.x;
+            }
+            if (vR.x > 1.0) {
+              R = -C.x;
+            }
+            if (vT.y > 1.0) {
+              T = -C.y;
+            }
+            if (vB.y < 0.0) {
+              B = -C.y;
+            }
+
+            float div = 0.5 * (R - L + T - B);
+            gl_FragColor = vec4(div, 0.0, 0.0, 1.0);
+          }
+        `
+      );
+
+      const curlShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying highp vec2 vUv;
+          varying highp vec2 vL;
+          varying highp vec2 vR;
+          varying highp vec2 vT;
+          varying highp vec2 vB;
+          uniform sampler2D uVelocity;
+
+          void main() {
+            float L = texture2D(uVelocity, vL).y;
+            float R = texture2D(uVelocity, vR).y;
+            float T = texture2D(uVelocity, vT).x;
+            float B = texture2D(uVelocity, vB).x;
+            float vorticity = R - L - T + B;
+            gl_FragColor = vec4(0.5 * vorticity, 0.0, 0.0, 1.0);
+          }
+        `
+      );
+
+      const vorticityShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision highp float;
+          precision highp sampler2D;
+
+          varying vec2 vUv;
+          varying vec2 vL;
+          varying vec2 vR;
+          varying vec2 vT;
+          varying vec2 vB;
+          uniform sampler2D uVelocity;
+          uniform sampler2D uCurl;
+          uniform float curl;
+          uniform float dt;
+
+          void main() {
+            float L = texture2D(uCurl, vL).x;
+            float R = texture2D(uCurl, vR).x;
+            float T = texture2D(uCurl, vT).x;
+            float B = texture2D(uCurl, vB).x;
+            float C = texture2D(uCurl, vUv).x;
+
+            vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+            force /= length(force) + 0.0001;
+            force *= curl * C;
+            force.y *= -1.0;
+
+            vec2 vel = texture2D(uVelocity, vUv).xy;
+            gl_FragColor = vec4(vel + force * dt, 0.0, 1.0);
+          }
+        `
+      );
+
+      const pressureShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying highp vec2 vUv;
+          varying highp vec2 vL;
+          varying highp vec2 vR;
+          varying highp vec2 vT;
+          varying highp vec2 vB;
+          uniform sampler2D uPressure;
+          uniform sampler2D uDivergence;
+          uniform float retain;
+
+          void main() {
+            float L = texture2D(uPressure, vL).x;
+            float R = texture2D(uPressure, vR).x;
+            float T = texture2D(uPressure, vT).x;
+            float B = texture2D(uPressure, vB).x;
+            float divergence = texture2D(uDivergence, vUv).x;
+            float pressure = (retain * (L + R + B + T) - divergence) * 0.25;
+            gl_FragColor = vec4(pressure, 0.0, 0.0, 1.0);
+          }
+        `
+      );
+
+      const gradientSubtractShader = compileShader(
+        gl.FRAGMENT_SHADER,
+        `
+          precision mediump float;
+          precision mediump sampler2D;
+
+          varying highp vec2 vUv;
+          varying highp vec2 vL;
+          varying highp vec2 vR;
+          varying highp vec2 vT;
+          varying highp vec2 vB;
+          uniform sampler2D uPressure;
+          uniform sampler2D uVelocity;
+
+          void main() {
+            float L = texture2D(uPressure, vL).x;
+            float R = texture2D(uPressure, vR).x;
+            float T = texture2D(uPressure, vT).x;
+            float B = texture2D(uPressure, vB).x;
+            vec2 velocity = texture2D(uVelocity, vUv).xy;
+            velocity.xy -= vec2(R - L, T - B);
+            gl_FragColor = vec4(velocity, 0.0, 1.0);
+          }
+        `
+      );
+
+      const blit = (() => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]),
+          gl.STATIC_DRAW
+        );
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(0);
+
+        return (destination) => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, destination);
+          gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+        };
+      })();
+
+      let dye;
+      let velocity;
+      let divergence;
+      let curl;
+      let pressure;
+      let bloom;
+      let bloomFramebuffers = [];
+      let sunrays;
+      let sunraysTemp;
+
+      let ditheringTexture = createTextureAsync(images['js/LDR_LLL1_0.png']);
+
+      const blurProgram = new Program(blurVertexShader, blurShader);
+      const copyProgram = new Program(baseVertexShader, copyShader);
+      const bloomPrefilterProgram = new Program(baseVertexShader, bloomPrefilterShader);
+      const bloomBlurProgram = new Program(baseVertexShader, bloomBlurShader);
+      const bloomFinalProgram = new Program(baseVertexShader, bloomFinalShader);
+      const sunraysMaskProgram = new Program(baseVertexShader, sunraysMaskShader);
+      const sunraysProgram = new Program(baseVertexShader, sunraysShader);
+      const splatProgram = new Program(baseVertexShader, splatShader);
+      const advectionProgram = new Program(baseVertexShader, advectionShader);
+      const divergenceProgram = new Program(baseVertexShader, divergenceShader);
+      const curlProgram = new Program(baseVertexShader, curlShader);
+      const vorticityProgram = new Program(baseVertexShader, vorticityShader);
+      const pressureProgram = new Program(baseVertexShader, pressureShader);
+      const gradienSubtractProgram = new Program(baseVertexShader, gradientSubtractShader);
+
+      const displayMaterial = new Material(baseVertexShader, displayShaderSource);
+
+      function releaseFBO(target) {
+        gl.deleteFramebuffer(target.fbo);
+        gl.deleteTexture(target.texture);
+      }
+
+      function initFramebuffers() {
+        let simRes = getResolution(config.SIM_RESOLUTION);
+        let dyeRes = getResolution(config.DYE_RESOLUTION);
+
+        const texType = ext.halfFloatTexType;
+        const rgba = ext.formatRGBA;
+        const rg = ext.formatRG;
+        const r = ext.formatR;
+        const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
+
+        if (dye == null)
+          dye = createDoubleFBO(
+            dyeRes.width,
+            dyeRes.height,
+            rgba.internalFormat,
+            rgba.format,
+            texType,
+            filtering
+          );
+        else
+          dye = resizeDoubleFBO(
+            dye,
+            dyeRes.width,
+            dyeRes.height,
+            rgba.internalFormat,
+            rgba.format,
+            texType,
+            filtering
+          );
+
+        if (velocity == null)
+          velocity = createDoubleFBO(
+            simRes.width,
+            simRes.height,
+            rg.internalFormat,
+            rg.format,
+            texType,
+            filtering
+          );
+        else
+          velocity = resizeDoubleFBO(
+            velocity,
+            simRes.width,
+            simRes.height,
+            rg.internalFormat,
+            rg.format,
+            texType,
+            filtering
+          );
+
+        if (divergence?.width !== simRes.width || divergence.height !== simRes.height) {
+          if (divergence) {
+            releaseFBO(divergence);
+            releaseFBO(curl);
+            releaseFBO(pressure.read);
+            releaseFBO(pressure.write);
+          }
+          const args = [
+            simRes.width,
+            simRes.height,
+            r.internalFormat,
+            r.format,
+            texType,
+            gl.NEAREST,
+          ];
+          divergence = createFBO(...args);
+          curl = createFBO(...args);
+          pressure = createDoubleFBO(...args);
+        }
+
+        const bloomSize = getResolution(config.BLOOM_RESOLUTION);
+        if (
+          bloom &&
+          (!config.BLOOM || bloom.width !== bloomSize.width || bloom.height !== bloomSize.height)
+        ) {
+          releaseFBO(bloom);
+          bloomFramebuffers.forEach(releaseFBO);
+          bloomFramebuffers.length = 0;
+          bloom = null;
+        }
+        if (config.BLOOM && !bloom) initBloomFramebuffers(bloomSize);
+        const raySize = getResolution(config.SUNRAYS_RESOLUTION);
+        if (
+          sunrays &&
+          (!config.SUNRAYS || sunrays.width !== raySize.width || sunrays.height !== raySize.height)
+        ) {
+          releaseFBO(sunrays);
+          releaseFBO(sunraysTemp);
+          sunrays = sunraysTemp = null;
+        }
+        if (config.SUNRAYS && !sunrays) initSunraysFramebuffers(raySize);
+        buffersDirty = false;
+      }
+
+      function initBloomFramebuffers(res) {
+        const texType = ext.halfFloatTexType;
+        const rgba = ext.formatRGBA;
+        const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
+
+        bloom = createFBO(
+          res.width,
+          res.height,
+          rgba.internalFormat,
+          rgba.format,
+          texType,
+          filtering
+        );
+
+        bloomFramebuffers.length = 0;
+        for (let i = 0; i < config.BLOOM_ITERATIONS; i++) {
+          let width = res.width >> (i + 1);
+          let height = res.height >> (i + 1);
+
+          if (width < 2 || height < 2) break;
+
+          let fbo = createFBO(width, height, rgba.internalFormat, rgba.format, texType, filtering);
+          bloomFramebuffers.push(fbo);
+        }
+      }
+
+      function initSunraysFramebuffers(res) {
+        const texType = ext.halfFloatTexType;
+        const r = ext.formatR;
+        const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
+
+        sunrays = createFBO(res.width, res.height, r.internalFormat, r.format, texType, filtering);
+        sunraysTemp = createFBO(
+          res.width,
+          res.height,
+          r.internalFormat,
+          r.format,
+          texType,
+          filtering
+        );
+      }
+
+      function createFBO(w, h, internalFormat, format, type, param) {
+        gl.activeTexture(gl.TEXTURE0);
+        let texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, param);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, param);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
+
+        let fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+          throw new Error(`Incomplete framebuffer: ${w} × ${h}`);
+        gl.viewport(0, 0, w, h);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        let texelSizeX = 1.0 / w;
+        let texelSizeY = 1.0 / h;
+
+        return {
+          texture,
+          fbo,
+          width: w,
+          height: h,
+          texelSizeX,
+          texelSizeY,
+          attach(id) {
+            gl.activeTexture(gl.TEXTURE0 + id);
+            gl.bindTexture(gl.TEXTURE_2D, texture);
+            return id;
+          },
+        };
+      }
+
+      function createDoubleFBO(w, h, internalFormat, format, type, param) {
+        let fbo1 = createFBO(w, h, internalFormat, format, type, param);
+        let fbo2 = createFBO(w, h, internalFormat, format, type, param);
+
+        return {
+          width: w,
+          height: h,
+          texelSizeX: fbo1.texelSizeX,
+          texelSizeY: fbo1.texelSizeY,
+          get read() {
+            return fbo1;
+          },
+          set read(value) {
+            fbo1 = value;
+          },
+          get write() {
+            return fbo2;
+          },
+          set write(value) {
+            fbo2 = value;
+          },
+          swap() {
+            let temp = fbo1;
+            fbo1 = fbo2;
+            fbo2 = temp;
+          },
+        };
+      }
+
+      function resizeFBO(target, w, h, internalFormat, format, type, param) {
+        let newFBO = createFBO(w, h, internalFormat, format, type, param);
+        copyProgram.bind();
+        gl.uniform1i(copyProgram.uniforms.uTexture, target.attach(0));
+        blit(newFBO.fbo);
+        releaseFBO(target);
+        return newFBO;
+      }
+
+      function resizeDoubleFBO(target, w, h, internalFormat, format, type, param) {
+        if (target.width == w && target.height == h) return target;
+        target.read = resizeFBO(target.read, w, h, internalFormat, format, type, param);
+        releaseFBO(target.write);
+        target.write = createFBO(w, h, internalFormat, format, type, param);
+        target.width = w;
+        target.height = h;
+        target.texelSizeX = 1.0 / w;
+        target.texelSizeY = 1.0 / h;
+        return target;
+      }
+
+      function createTextureAsync(url) {
+        let texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGB,
+          1,
+          1,
+          0,
+          gl.RGB,
+          gl.UNSIGNED_BYTE,
+          new Uint8Array([255, 255, 255])
+        );
+
+        let obj = {
+          texture,
+          width: 1,
+          height: 1,
+          attach(id) {
+            gl.activeTexture(gl.TEXTURE0 + id);
+            gl.bindTexture(gl.TEXTURE_2D, texture);
+            return id;
+          },
+        };
+
+        let image = new Image();
+        image.onload = () => {
+          obj.width = image.width;
+          obj.height = image.height;
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        };
+        image.src = url;
+
+        return obj;
+      }
+
+      function updateKeywords() {
+        let displayKeywords = [];
+        if (config.SHADING) displayKeywords.push('SHADING');
+        if (properties.studio.value) displayKeywords.push('STUDIO');
+        if (config.BLOOM) displayKeywords.push('BLOOM');
+        if (config.SUNRAYS) displayKeywords.push('SUNRAYS');
+        displayMaterial.setKeywords(displayKeywords);
+        shaderDirty = false;
+        lightDirty = true;
+      }
+
+      let lightDirty = true;
+      let lastUpdateTime = 0;
+      let colorUpdateTimer = 0;
+      let lastDpr = window.devicePixelRatio;
+      const textureLimit = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+      let needsResize = false;
+      function requestDraw() {
+        if (!stopped && !hostPaused && !document.hidden && !frameId)
+          frameId = requestAnimationFrame(update);
+      }
+      function suspend() {
+        if (frameId) cancelAnimationFrame(frameId);
+        frameId = 0;
+        lastUpdateTime = 0;
+        resetAudio();
+        requestDraw();
+      }
+      function update(now) {
+        frameId = 0;
+        if (stopped || hostPaused || document.hidden) return;
+        const limit = [0, 30, 60, 120][properties.frameLimit.value];
+        const elapsed = now - lastUpdateTime;
+        if (!config.PAUSED && limit && lastUpdateTime && elapsed < 1000 / limit - 0.5) {
+          requestDraw();
+          return;
+        }
+        const dt = lastUpdateTime ? Math.min(1 / 60, Math.max(0, elapsed / 1000)) : 1 / 60;
+        lastUpdateTime = now;
+        if (needsResize || lastDpr !== window.devicePixelRatio) {
+          if (resizeCanvas()) buffersDirty = true;
+          needsResize = false;
+          lastDpr = window.devicePixelRatio;
+        }
+        if (buffersDirty) initFramebuffers();
+        if (shaderDirty) updateKeywords();
+        if (clearDye) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, dye.read.fbo);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          multipleSplats(7);
+          clearDye = false;
+        }
+        if (session && !config.PAUSED) sampleAudio(session, now);
+        const random = properties.randomSplats.value;
+        if (
+          !config.PAUSED &&
+          (random || (!session && !touchOnly && !wallpaper)) &&
+          now - lastBurst >= (random ? 3500 : 4800) &&
+          now - lastSound > 1500
+        ) {
+          splatStack.push(random ? Math.floor(Math.random() * 20) + 5 : 3);
+          lastBurst = now;
+        }
+        updateColors(dt);
+        applyInputs();
+        if (!config.PAUSED) step(dt);
+        render(null);
+        if (!config.PAUSED) requestDraw();
+      }
+
+      function resizeCanvas() {
+        let width = Math.max(1, scaleByPixelRatio(canvas.clientWidth));
+        let height = Math.max(1, scaleByPixelRatio(canvas.clientHeight));
+        if (canvas.width != width || canvas.height != height) {
+          canvas.width = width;
+          canvas.height = height;
+          return true;
+        }
+        return false;
+      }
+
+      function updateColors(dt) {
+        if (!config.COLORFUL) return;
+
+        colorUpdateTimer += dt * config.COLOR_UPDATE_SPEED;
+        if (colorUpdateTimer >= 1) {
+          colorUpdateTimer = wrap(colorUpdateTimer, 0, 1);
+          pointers.forEach((p) => {
+            p.color = generateColor();
+          });
+        }
+      }
+
+      function applyInputs() {
+        if (audioEnabled)
+          for (const channel of channels) {
+            for (let band = 0; band < ranges.length; band++) {
+              const env = channel.envelopes[band];
+              if (!env.strength) continue;
+              if (ranges[band].gain) emitBurst(band, env.strength, channel.direction);
+              env.strength = 0;
+            }
+          }
+        if (splatStack.length > 0) multipleSplats(splatStack.pop());
+
+        pointers.forEach((p) => {
+          if (p.moved) {
+            p.moved = false;
+            splatPointer(p);
+          }
+        });
+      }
+
+      function step(dt) {
+        gl.disable(gl.BLEND);
+        gl.viewport(0, 0, velocity.width, velocity.height);
+
+        if (config.CURL > 0) {
+          curlProgram.bind();
+          gl.uniform2f(curlProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+          gl.uniform1i(curlProgram.uniforms.uVelocity, velocity.read.attach(0));
+          blit(curl.fbo);
+
+          vorticityProgram.bind();
+          gl.uniform2f(
+            vorticityProgram.uniforms.texelSize,
+            velocity.texelSizeX,
+            velocity.texelSizeY
+          );
+          gl.uniform1i(vorticityProgram.uniforms.uVelocity, velocity.read.attach(0));
+          gl.uniform1i(vorticityProgram.uniforms.uCurl, curl.attach(1));
+          gl.uniform1f(vorticityProgram.uniforms.curl, config.CURL);
+          gl.uniform1f(vorticityProgram.uniforms.dt, dt);
+          blit(velocity.write.fbo);
+          velocity.swap();
+        }
+        divergenceProgram.bind();
+        gl.uniform2f(
+          divergenceProgram.uniforms.texelSize,
+          velocity.texelSizeX,
+          velocity.texelSizeY
+        );
+        gl.uniform1i(divergenceProgram.uniforms.uVelocity, velocity.read.attach(0));
+        blit(divergence.fbo);
+
+        // Apply pressure decay inside the first Jacobi iteration, not in a separate pass.
+        pressureProgram.bind();
+        gl.uniform1f(pressureProgram.uniforms.retain, config.PRESSURE);
+        gl.uniform2f(pressureProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(pressureProgram.uniforms.uDivergence, divergence.attach(0));
+        // Both textures stay bound; sample only the one not currently being written.
+        pressure.read.attach(1);
+        pressure.write.attach(2);
+        for (let i = 0; i < config.PRESSURE_ITERATIONS; i++) {
+          if (i === 1) gl.uniform1f(pressureProgram.uniforms.retain, 1);
+          gl.uniform1i(pressureProgram.uniforms.uPressure, 1 + (i & 1));
+          blit(pressure.write.fbo);
+          pressure.swap();
+        }
+
+        gradienSubtractProgram.bind();
+        gl.uniform2f(
+          gradienSubtractProgram.uniforms.texelSize,
+          velocity.texelSizeX,
+          velocity.texelSizeY
+        );
+        gl.uniform1i(gradienSubtractProgram.uniforms.uPressure, pressure.read.attach(0));
+        gl.uniform1i(gradienSubtractProgram.uniforms.uVelocity, velocity.read.attach(1));
+        blit(velocity.write.fbo);
+        velocity.swap();
+
+        advectionProgram.bind();
+        gl.uniform1i(advectionProgram.uniforms.writeSunMask, 0);
+        gl.uniform2f(advectionProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        if (!ext.supportLinearFiltering)
+          gl.uniform2f(
+            advectionProgram.uniforms.dyeTexelSize,
+            velocity.texelSizeX,
+            velocity.texelSizeY
+          );
+        let velocityId = velocity.read.attach(0);
+        gl.uniform1i(advectionProgram.uniforms.uVelocity, velocityId);
+        gl.uniform1i(advectionProgram.uniforms.uSource, velocityId);
+        gl.uniform1f(advectionProgram.uniforms.dt, dt);
+        gl.uniform1f(advectionProgram.uniforms.dissipation, config.VELOCITY_DISSIPATION);
+        blit(velocity.write.fbo);
+        velocity.swap();
+
+        gl.viewport(0, 0, dye.width, dye.height);
+
+        if (!ext.supportLinearFiltering)
+          gl.uniform2f(advectionProgram.uniforms.dyeTexelSize, dye.texelSizeX, dye.texelSizeY);
+        gl.uniform1i(advectionProgram.uniforms.uVelocity, velocity.read.attach(0));
+        gl.uniform1i(advectionProgram.uniforms.uSource, dye.read.attach(1));
+        gl.uniform1f(advectionProgram.uniforms.dissipation, config.DENSITY_DISSIPATION);
+        gl.uniform1i(advectionProgram.uniforms.writeSunMask, config.SUNRAYS);
+        blit(dye.write.fbo);
+        dye.swap();
+      }
+
+      function render(target) {
+        if (config.BLOOM) applyBloom(dye.read, bloom);
+        if (config.SUNRAYS) {
+          applySunrays(dye.read, sunrays);
+          blur(sunrays, sunraysTemp, 1);
+        }
+
+        // Composite the background in the display shader, not against the previous frame.
+        gl.disable(gl.BLEND);
+        let width = target == null ? gl.drawingBufferWidth : target.width;
+        let height = target == null ? gl.drawingBufferHeight : target.height;
+        gl.viewport(0, 0, width, height);
+
+        drawDisplay(target == null ? null : target.fbo, width, height);
+      }
+
+      function drawDisplay(fbo, width, height) {
+        displayMaterial.bind();
+        if (properties.studio.value && lightDirty) {
+          const u = displayMaterial.uniforms;
+          const p = properties;
+          const angle = (p.direction.value * Math.PI) / 180;
+          const rgb = hexToRgb(fromHostColor(p.lightColor.value));
+          if (config.SHADING) {
+            gl.uniform3f(u.lightDir, 0.8 * Math.cos(angle), 0.8 * Math.sin(angle), 0.6);
+            gl.uniform3f(
+              u.lightTint,
+              (rgb.r / 255) ** 2.2,
+              (rgb.g / 255) ** 2.2,
+              (rgb.b / 255) ** 2.2
+            );
+            gl.uniform4f(
+              u.lighting,
+              p.ambient.value / 100,
+              p.lightPower.value / 100,
+              p.specular.value / 100,
+              p.shininess.value
+            );
+          }
+          gl.uniform4f(
+            u.finish,
+            p.depth.value / 100,
+            p.rim.value / 100,
+            p.emission.value / 100,
+            p.exposure.value / 100
+          );
+          gl.uniform3f(
+            u.grading,
+            p.saturation.value / 100,
+            p.contrast.value / 100,
+            Number(p.toneMap.value)
+          );
+          lightDirty = false;
+        }
+        const color = config.BACK_COLOR;
+        if (config.TRANSPARENT) gl.uniform4f(displayMaterial.uniforms.background, 0, 0, 0, 0);
+        else
+          gl.uniform4f(
+            displayMaterial.uniforms.background,
+            color.r / 255,
+            color.g / 255,
+            color.b / 255,
+            1
+          );
+        if (config.SHADING)
+          gl.uniform2f(displayMaterial.uniforms.texelSize, 1.0 / width, 1.0 / height);
+        gl.uniform1i(displayMaterial.uniforms.uTexture, dye.read.attach(0));
+        if (config.BLOOM) {
+          gl.uniform1i(displayMaterial.uniforms.uBloom, bloom.attach(1));
+          gl.uniform1i(displayMaterial.uniforms.uDithering, ditheringTexture.attach(2));
+          gl.uniform2f(
+            displayMaterial.uniforms.ditherScale,
+            width / ditheringTexture.width,
+            height / ditheringTexture.height
+          );
+        }
+        if (config.SUNRAYS) gl.uniform1i(displayMaterial.uniforms.uSunrays, sunrays.attach(3));
+        blit(fbo);
+      }
+
+      function applyBloom(source, destination) {
+        if (bloomFramebuffers.length < 2) return;
+
+        let last = destination;
+
+        gl.disable(gl.BLEND);
+        bloomPrefilterProgram.bind();
+        let knee = config.BLOOM_THRESHOLD * config.BLOOM_SOFT_KNEE + 0.0001;
+        let curve0 = config.BLOOM_THRESHOLD - knee;
+        let curve1 = knee * 2;
+        let curve2 = 0.25 / knee;
+        gl.uniform3f(bloomPrefilterProgram.uniforms.curve, curve0, curve1, curve2);
+        gl.uniform1f(bloomPrefilterProgram.uniforms.threshold, config.BLOOM_THRESHOLD);
+        gl.uniform1i(bloomPrefilterProgram.uniforms.uTexture, source.attach(0));
+        gl.viewport(0, 0, last.width, last.height);
+        blit(last.fbo);
+
+        bloomBlurProgram.bind();
+        for (let i = 0; i < bloomFramebuffers.length; i++) {
+          let dest = bloomFramebuffers[i];
+          gl.uniform2f(bloomBlurProgram.uniforms.texelSize, last.texelSizeX, last.texelSizeY);
+          gl.uniform1i(bloomBlurProgram.uniforms.uTexture, last.attach(0));
+          gl.viewport(0, 0, dest.width, dest.height);
+          blit(dest.fbo);
+          last = dest;
+        }
+
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.enable(gl.BLEND);
+
+        for (let i = bloomFramebuffers.length - 2; i >= 0; i--) {
+          let baseTex = bloomFramebuffers[i];
+          gl.uniform2f(bloomBlurProgram.uniforms.texelSize, last.texelSizeX, last.texelSizeY);
+          gl.uniform1i(bloomBlurProgram.uniforms.uTexture, last.attach(0));
+          gl.viewport(0, 0, baseTex.width, baseTex.height);
+          blit(baseTex.fbo);
+          last = baseTex;
+        }
+
+        gl.disable(gl.BLEND);
+        bloomFinalProgram.bind();
+        gl.uniform2f(bloomFinalProgram.uniforms.texelSize, last.texelSizeX, last.texelSizeY);
+        gl.uniform1i(bloomFinalProgram.uniforms.uTexture, last.attach(0));
+        gl.uniform1f(bloomFinalProgram.uniforms.intensity, config.BLOOM_INTENSITY);
+        gl.viewport(0, 0, destination.width, destination.height);
+        blit(destination.fbo);
+      }
+
+      function applySunrays(source, destination) {
+        gl.disable(gl.BLEND);
+        let mask = source;
+        // The keyboard pause skips advection but still permits pointer input.
+        if (config.PAUSED) {
+          mask = dye.write;
+          sunraysMaskProgram.bind();
+          gl.uniform1i(sunraysMaskProgram.uniforms.uTexture, source.attach(0));
+          gl.viewport(0, 0, mask.width, mask.height);
+          blit(mask.fbo);
+        }
+
+        sunraysProgram.bind();
+        gl.uniform1f(sunraysProgram.uniforms.weight, config.SUNRAYS_WEIGHT);
+        gl.uniform1i(sunraysProgram.uniforms.uTexture, mask.attach(0));
+        gl.viewport(0, 0, destination.width, destination.height);
+        blit(destination.fbo);
+      }
+
+      function blur(target, temp, iterations) {
+        blurProgram.bind();
+        for (let i = 0; i < iterations; i++) {
+          gl.uniform2f(blurProgram.uniforms.texelSize, target.texelSizeX, 0.0);
+          gl.uniform1i(blurProgram.uniforms.uTexture, target.attach(0));
+          blit(temp.fbo);
+
+          gl.uniform2f(blurProgram.uniforms.texelSize, 0.0, target.texelSizeY);
+          gl.uniform1i(blurProgram.uniforms.uTexture, temp.attach(0));
+          blit(target.fbo);
+        }
+      }
+
+      function splatPointer(pointer) {
+        let dx = pointer.deltaX * config.SPLAT_FORCE;
+        let dy = pointer.deltaY * config.SPLAT_FORCE;
+        splat(pointer.texcoordX, pointer.texcoordY, dx, dy, pointer.color);
+      }
+
+      function multipleSplats(amount) {
+        for (let i = 0; i < amount; i++) {
+          const color = generateColor();
+          color.r *= 10.0;
+          color.g *= 10.0;
+          color.b *= 10.0;
+          const x = Math.random();
+          const y = Math.random();
+          const dx = 1000 * (Math.random() - 0.5);
+          const dy = 1000 * (Math.random() - 0.5);
+          splat(x, y, dx, dy, color);
+        }
+      }
+
+      function splat(x, y, dx, dy, color, radius = config.SPLAT_RADIUS) {
+        const aspect = canvas.width / canvas.height;
+        const r = correctRadius(radius / 100);
+        // Outside this rectangle the Gaussian contributes less than exp(-20) of its peak.
+        const ry = Math.sqrt(20 * r);
+        const rx = ry / aspect;
+        splatProgram.bind();
+        gl.uniform1f(splatProgram.uniforms.aspectRatio, aspect);
+        gl.uniform2f(splatProgram.uniforms.point, x, y);
+        gl.uniform1f(splatProgram.uniforms.radius, r);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ZERO);
+        gl.uniform3f(splatProgram.uniforms.color, dx, dy, 0);
+        addSplat(velocity.read, x, y, rx, ry);
+        gl.uniform3f(splatProgram.uniforms.color, color.r, color.g, color.b);
+        addSplat(dye.read, x, y, rx, ry);
+        gl.disable(gl.SCISSOR_TEST);
+        gl.disable(gl.BLEND);
+      }
+
+      function addSplat(target, x, y, rx, ry) {
+        const { width, height } = target;
+        const left = Math.floor((x - rx) * width);
+        const bottom = Math.floor((y - ry) * height);
+        gl.viewport(0, 0, width, height);
+        gl.scissor(
+          left,
+          bottom,
+          Math.ceil((x + rx) * width) - left,
+          Math.ceil((y + ry) * height) - bottom
+        );
+        blit(target.fbo);
+      }
+
+      function correctRadius(radius) {
+        let aspectRatio = canvas.width / canvas.height;
+        if (aspectRatio > 1) radius *= aspectRatio;
+        return radius;
+      }
+
+      let lastMove = -1;
+      function checkLastMove() {
+        const currentMove = window.performance.now();
+        if (currentMove - lastMove > 1000) {
+          lastMove = currentMove;
+          return true;
+        }
+        return false;
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || hostPaused || stopped) return;
+        if (checkLastMove() || !pointers[0].down) {
+          let posX = scaleByPixelRatio(e.offsetX);
+          let posY = scaleByPixelRatio(e.offsetY);
+          updatePointerDownData(pointers[0], -1, posX, posY);
+        }
+
+        let pointer = pointers[0];
+        let posX = scaleByPixelRatio(e.offsetX);
+        let posY = scaleByPixelRatio(e.offsetY);
+        updatePointerMoveData(pointer, posX, posY);
+        requestDraw();
+      });
+
+      window.addEventListener('mouseup', () => {
+        updatePointerUpData(pointers[0]);
+      });
+
+      // Keep canvas swipes out of the browser's fling handling, which can consume
+      // the next tap on a control. The settings panel still scrolls normally.
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.cancelable) e.preventDefault();
+        },
+        { passive: false }
+      );
+
+      // Track each finger by ID: touch list indices change when another finger lifts.
+      const activeTouches = new Map();
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' || hostPaused || stopped) return;
+        let finger = pointers.find((p, index) => index > 0 && !p.down);
+        if (!finger) {
+          finger = new pointerPrototype();
+          pointers.push(finger);
+        }
+        activeTouches.set(e.pointerId, finger);
+        canvas.setPointerCapture(e.pointerId);
+        updatePointerDownData(
+          finger,
+          e.pointerId,
+          scaleByPixelRatio(e.offsetX),
+          scaleByPixelRatio(e.offsetY)
+        );
+        const { r, g, b } = finger.color;
+        splat(finger.texcoordX, finger.texcoordY, 0, 0, { r: r * 8, g: g * 8, b: b * 8 });
+        requestDraw();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const finger = activeTouches.get(e.pointerId);
+        if (finger) {
+          updatePointerMoveData(finger, scaleByPixelRatio(e.offsetX), scaleByPixelRatio(e.offsetY));
+          requestDraw();
+        }
+      });
+      function endTouch(e) {
+        const finger = activeTouches.get(e.pointerId);
+        if (!finger) return;
+        updatePointerUpData(finger);
+        activeTouches.delete(e.pointerId);
+      }
+      canvas.addEventListener('pointerup', endTouch);
+      canvas.addEventListener('pointercancel', endTouch);
+      canvas.addEventListener('lostpointercapture', endTouch);
+
+      window.addEventListener('keydown', (e) => {
+        if (
+          e.target.closest('button, input, select, summary') ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        )
+          return;
+        if (e.code === 'KeyP') togglePause();
+        if (e.code === 'Space' && !e.repeat) {
+          splatStack.push(Math.floor(Math.random() * 20) + 5);
+          requestDraw();
+        }
+      });
+
+      function updatePointerDownData(pointer, id, posX, posY) {
+        pointer.id = id;
+        pointer.down = true;
+        pointer.moved = false;
+        pointer.texcoordX = posX / canvas.width;
+        pointer.texcoordY = 1.0 - posY / canvas.height;
+        pointer.prevTexcoordX = pointer.texcoordX;
+        pointer.prevTexcoordY = pointer.texcoordY;
+        pointer.deltaX = 0;
+        pointer.deltaY = 0;
+        pointer.color = generateColor();
+      }
+
+      function updatePointerMoveData(pointer, posX, posY) {
+        pointer.prevTexcoordX = pointer.texcoordX;
+        pointer.prevTexcoordY = pointer.texcoordY;
+        pointer.texcoordX = posX / canvas.width;
+        pointer.texcoordY = 1.0 - posY / canvas.height;
+        pointer.deltaX = correctDeltaX(pointer.texcoordX - pointer.prevTexcoordX);
+        pointer.deltaY = correctDeltaY(pointer.texcoordY - pointer.prevTexcoordY);
+        pointer.moved = Math.abs(pointer.deltaX) > 0 || Math.abs(pointer.deltaY) > 0;
+      }
+
+      function updatePointerUpData(pointer) {
+        pointer.down = false;
+      }
+
+      function correctDeltaX(delta) {
+        let aspectRatio = canvas.width / canvas.height;
+        if (aspectRatio < 1) delta *= aspectRatio;
+        return delta;
+      }
+
+      function correctDeltaY(delta) {
+        let aspectRatio = canvas.width / canvas.height;
+        if (aspectRatio > 1) delta /= aspectRatio;
+        return delta;
+      }
+
+      function generateColor() {
+        const t = Math.random();
+        if (!config.CUSTOM_COLOR) return HSVtoRGB(t, 1, 0.15);
+        const [a, b] = colorRange;
+        const k = 0.15 / 255;
+        return {
+          r: (a.r + t * (b.r - a.r)) * k,
+          g: (a.g + t * (b.g - a.g)) * k,
+          b: (a.b + t * (b.b - a.b)) * k,
+        };
+      }
+
+      function HSVtoRGB(h, s, v) {
+        let r, g, b, i, f, p, q, t;
+        i = Math.floor(h * 6);
+        f = h * 6 - i;
+        p = v * (1 - s);
+        q = v * (1 - f * s);
+        t = v * (1 - (1 - f) * s);
+
+        switch (i % 6) {
+          case 0:
+            ((r = v), (g = t), (b = p));
+            break;
+          case 1:
+            ((r = q), (g = v), (b = p));
+            break;
+          case 2:
+            ((r = p), (g = v), (b = t));
+            break;
+          case 3:
+            ((r = p), (g = q), (b = v));
+            break;
+          case 4:
+            ((r = t), (g = p), (b = v));
+            break;
+          case 5:
+            ((r = v), (g = p), (b = q));
+            break;
+        }
+
+        return {
+          r,
+          g,
+          b,
+        };
+      }
+
+      function wrap(value, min, max) {
+        let range = max - min;
+        if (range == 0) return min;
+        return ((value - min) % range) + min;
+      }
+
+      function getResolution(resolution) {
+        let aspectRatio = gl.drawingBufferWidth / gl.drawingBufferHeight;
+        if (aspectRatio < 1) aspectRatio = 1.0 / aspectRatio;
+
+        let min = Math.round(resolution);
+        let max = Math.min(textureLimit, Math.round(resolution * aspectRatio));
+
+        if (gl.drawingBufferWidth > gl.drawingBufferHeight) return { width: max, height: min };
+        else return { width: min, height: max };
+      }
+
+      function scaleByPixelRatio(input) {
+        const ratio = window.devicePixelRatio || 1;
+        return Math.floor(input * (touchOnly ? Math.min(ratio, 1.5) : ratio));
+      }
+
+      // Analyse the display picker's audio track only. No video element, recorder,
+      // audio destination, microphone, or network connection is used.
+      const listen = byId('listen'),
+        action = byId('action'),
+        meters = document.querySelectorAll('#meter i');
+      const dock = byId('dock');
+      const connectLabel = action.textContent;
+      const bandInputs = [...document.querySelectorAll('#bands input')];
+      const audioKey = 'fluids-v6.audio';
+      const audioKeys = [
+        ...bandInputs.map((input) => input.dataset.gain),
+        'intensity',
+        'randomSplats',
+      ];
+      const lastGain = {};
+      let session = null,
+        pending = false,
+        idleTimer;
+
+      // Store response levels only. A screen or a sharing grant cannot be saved.
+      function restoreAudioOptions() {
+        let saved;
+        try {
+          saved = JSON.parse(localStorage.getItem(audioKey));
+        } catch (error) {
+          if (!(error instanceof SyntaxError || error instanceof DOMException)) throw error;
+        }
+        for (const name of audioKeys) {
+          const p = properties[name],
+            value = saved?.[name];
+          if (
+            p.type === 'bool'
+              ? typeof value === 'boolean'
+              : Number.isInteger(value) && value >= p.min && value <= p.max
+          )
+            p.value = value;
+        }
+        for (const input of bandInputs) {
+          const key = input.dataset.gain,
+            p = properties[key];
+          const level = saved?.lastGain?.[key];
+          lastGain[key] =
+            p.value || (Number.isInteger(level) && level > 0 && level <= p.max ? level : 100);
+          input.checked = p.value > 0;
+          input.onchange = () => {
+            const slider = byId('option-' + key);
+            slider.value = input.checked ? lastGain[key] : 0;
+            slider.dispatchEvent(new Event('input'));
+            saveAudioOptions();
+          };
+        }
+      }
+      function saveAudioOptions() {
+        const values = { lastGain };
+        for (const name of audioKeys) values[name] = properties[name].value;
+        try {
+          localStorage.setItem(audioKey, JSON.stringify(values));
+        } catch (error) {
+          // Local files can still run with storage disabled or full.
+          if (!(error instanceof DOMException)) throw error;
+        }
+      }
+      function compactControls(compact) {
+        dock.classList.toggle('compact', compact);
+      }
+      function showControls() {
+        document.body.classList.remove('rest');
+        clearTimeout(idleTimer);
+        if (
+          dock.classList.contains('compact') &&
+          !pending &&
+          !config.PAUSED &&
+          panel.hidden &&
+          message.hidden
+        )
+          idleTimer = setTimeout(() => document.body.classList.add('rest'), 2700);
+      }
+      function stopAudio(text = '') {
+        captureEpoch++;
+        const old = session;
+        session = null;
+        if (old) {
+          old.track.stop();
+          old.context.close();
+        }
+        resetAudio();
+        listen.classList.remove('live');
+        action.textContent = connectLabel;
+        listen.setAttribute('aria-label', connectLabel);
+        listen.title = 'Share system audio';
+        if (!panel.hidden) toggleSettings();
+        compactControls(false);
+        for (const meter of meters) meter.style.removeProperty('transform');
+        statusText(text);
+        showControls();
+      }
+      function makeAnalyser(context, track) {
+        const source = context.createMediaStreamSource(new MediaStream([track]));
+        // Upmix mono to both sides; keep true stereo separated.
+        const stereo = context.createGain();
+        stereo.channelCountMode = 'explicit';
+        stereo.channelCount = 2;
+        const split = context.createChannelSplitter(2);
+        source.connect(stereo).connect(split);
+        const analysers = [0, 1].map((side) => {
+          const node = context.createAnalyser();
+          node.fftSize = 2048;
+          node.smoothingTimeConstant = 0; // attack/release are handled by onSpectrum
+          split.connect(node, side);
+          return node;
+        });
+        const binWidth = context.sampleRate / analysers[0].fftSize;
+        const edges = new Uint16Array(65);
+        for (let i = 0; i <= 64; i++) {
+          const hz = 25 * Math.pow(16000 / 25, i / 64);
+          edges[i] = Math.max(
+            1,
+            Math.min(analysers[0].frequencyBinCount - 1, Math.round(hz / binWidth))
+          );
+        }
+        return {
+          context,
+          track,
+          source,
+          analysers,
+          edges,
+          fft: new Float32Array(analysers[0].frequencyBinCount),
+          bands: new Float32Array(128),
+          next: 0,
+          nextMeter: 0,
+        };
+      }
+      function sampleAudio(state, now) {
+        if (now < state.next) return;
+        state.next = now + 1000 / 65;
+        const { analysers, edges, fft, bands } = state;
+        for (let side = 0; side < 2; side++) {
+          analysers[side].getFloatFrequencyData(fft);
+          for (let i = 0; i < 64; i++) {
+            let peak = fft[edges[i]];
+            for (let k = edges[i] + 1; k < edges[i + 1]; k++) if (fft[k] > peak) peak = fft[k];
+            // A low noise gate and soft compression keep quiet highs visible.
+            bands[side * 64 + i] =
+              peak <= -86 ? 0 : Math.min(1, Math.pow(10, (peak + 22) / 44) - 0.035);
+          }
+        }
+        onSpectrum(bands);
+        if (now < state.nextMeter || document.body.classList.contains('rest')) return;
+        state.nextMeter = now + 48;
+        for (let i = 0; i < 3; i++) {
+          const level = Math.max(channels[0].envelopes[i].level, channels[1].envelopes[i].level);
+          meters[i].style.transform = `scaleY(${Math.min(1, 0.14 + level * 2.3)})`;
+        }
+      }
+      async function startAudio() {
+        if (pending) return;
+        if (session) return stopAudio();
+        if (!panel.hidden) toggleSettings();
+        compactControls(false);
+        if (!bandInputs.some((input) => input.checked)) {
+          statusText('Pick a band.');
+          bandInputs[0].focus();
+          return;
+        }
+        if (!intensity) {
+          toggleSettings();
+          byId('option-intensity').closest('details').open = true;
+          byId('option-intensity').focus();
+          statusText('Raise intensity.');
+          return;
+        }
+        const epoch = ++captureEpoch;
+        pending = true;
+        listen.disabled = true;
+        action.textContent = 'Connecting…';
+        statusText('');
+        showControls();
+        let stream, context;
+        try {
+          context = new AudioContext({ latencyHint: 'interactive' });
+          const resumed = context.resume();
+          stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { displaySurface: 'monitor', frameRate: { ideal: 1 } },
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              suppressLocalAudioPlayback: false,
+            },
+            systemAudio: 'include',
+            monitorTypeSurfaces: 'include',
+            selfBrowserSurface: 'exclude',
+            surfaceSwitching: 'exclude',
+          });
+          for (const video of stream.getVideoTracks()) video.stop();
+          if (epoch !== captureEpoch) return;
+          const track = stream.getAudioTracks()[0];
+          if (!track) return stopAudio('Entire screen → Share system audio');
+          await resumed;
+          if (context.state !== 'running') await context.resume();
+          if (epoch !== captureEpoch) return;
+          if (track.readyState !== 'live') return stopAudio();
+          session = makeAnalyser(context, track);
+          track.addEventListener(
+            'ended',
+            () => {
+              if (session?.track === track) stopAudio();
+            },
+            { once: true }
+          );
+          resetAudio();
+          if (config.PAUSED) togglePause();
+          listen.classList.add('live');
+          action.textContent = '';
+          listen.setAttribute('aria-label', 'Stop sharing');
+          listen.title = 'Stop sharing';
+          compactControls(true);
+          statusText('');
+        } catch (error) {
+          if (epoch !== captureEpoch) return;
+          const denied = error.name === 'NotAllowedError' || error.name === 'AbortError';
+          stopAudio(denied ? '' : 'Try Chrome or Edge on Windows.');
+        } finally {
+          if (!session) {
+            stream?.getTracks().forEach((t) => t.stop());
+            if (context && context.state !== 'closed') context.close();
+          }
+          pending = false;
+          listen.disabled = false;
+          showControls();
+        }
+      }
+
+      const panel = byId('settings'),
+        adjust = byId('adjust'),
+        pause = byId('pause'),
+        full = byId('full');
+      function togglePause() {
+        config.PAUSED = !config.PAUSED;
+        requestDraw();
+        resetAudio();
+        pause.title = config.PAUSED ? 'Resume (P)' : 'Pause (P)';
+        pause.setAttribute('aria-label', config.PAUSED ? 'Resume' : 'Pause');
+        pause
+          .querySelector('path')
+          .setAttribute('d', config.PAUSED ? 'M6 4L19 12 6 20Z' : 'M8 5v14M16 5v14');
+        showControls();
+      }
+      function buildPresets(group) {
+        group.insertAdjacentHTML(
+          'beforeend',
+          `
+          <div class="actions">
+            <button id="prev" aria-label="Previous preset">‹</button>
+            <select id="theme" aria-label="Preset"></select>
+            <button id="next" aria-label="Next preset">›</button>
+          </div>
+          <div id="swatch" aria-hidden="true"></div>
+          <div class="actions">
+            <span class="modified" id="edition" role="status"></span>
+            <button id="shuffle">Random</button>
+            <button id="reset">Reset</button>
+          </div>`
+        );
+        const menu = byId('theme');
+        menu.add(new Option('Original', 0));
+        categories.forEach((title, groupIndex) => {
+          const category = document.createElement('optgroup');
+          category.label = title;
+          themes
+            .slice(groupIndex * 5, groupIndex * 5 + 5)
+            .forEach((t, i) => category.append(new Option(t.name, groupIndex * 5 + i + 1)));
+          menu.append(category);
+        });
+        const index = () => properties.preset.value;
+        menu.onchange = () => chooseTheme(Number(menu.value));
+        byId('prev').onclick = () => chooseTheme(index() > 1 ? index() - 1 : themes.length);
+        byId('next').onclick = () => chooseTheme((index() % themes.length) + 1);
+        byId('shuffle').onclick = () => {
+          const n = Math.floor(Math.random() * (themes.length - Number(index() !== 0))) + 1;
+          chooseTheme(index() && n >= index() ? n + 1 : n);
+        };
+        byId('reset').onclick = () => chooseTheme(0);
+        const refresh = () => {
+          menu.value = index();
+          byId('edition').textContent = modified
+            ? 'Edited'
+            : index()
+              ? `${index()} / ${themes.length}`
+              : 'Default';
+          byId('swatch').style.background = properties.customColor.value
+            ? `linear-gradient(90deg,${fromHostColor(properties.colorLeft.value)},${fromHostColor(properties.colorRight.value)})`
+            : 'linear-gradient(90deg,#ff6969,#ffcf57,#67ff9f,#54caff,#ac7bff,#ff72d6)';
+        };
+        controls.set('preset', refresh);
+        refresh();
+      }
+      function buildImageControls(group) {
+        group.insertAdjacentHTML(
+          'beforeend',
+          `
+          <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <div class="actions">
+            <button class="primary" id="loadImage">Load custom background</button>
+            <button id="removeImage">Remove</button>
+          </div>
+          <small id="imageStatus" role="status">PNG, JPEG or WebP · up to 16 MiB</small>`
+        );
+        const file = byId('imageFile');
+        byId('loadImage').onclick = () => file.click();
+        byId('removeImage').onclick = removeImage;
+        file.onchange = () => {
+          const image = file.files[0];
+          file.value = '';
+          if (image) loadImage(image);
+        };
+      }
+      function showLightingControls() {
+        if (wallpaper) return;
+        const studio = properties.studio.value;
+        for (const key of [
+          'direction',
+          'lightColor',
+          'lightPower',
+          'ambient',
+          'depth',
+          'specular',
+          'shininess',
+          'rim',
+        ])
+          byId('option-' + key).parentElement.hidden = !studio || !config.SHADING;
+        for (const key of ['emission', 'exposure', 'contrast', 'saturation', 'toneMap'])
+          byId('option-' + key).parentElement.hidden = !studio;
+      }
+      function buildSettings() {
+        for (const [section, keys] of Object.entries(groups)) {
+          if (touchOnly && section === 'Audio') continue;
+          const group = document.createElement('details');
+          group.open = section === 'Presets';
+          const title = document.createElement('summary');
+          title.textContent = section;
+          group.append(title);
+          panel.append(group);
+          for (const name of keys) {
+            if (name === 'preset') {
+              buildPresets(group);
+              continue;
+            }
+            if (name === 'backgroundFile') {
+              buildImageControls(group);
+              continue;
+            }
+            if (name === 'audioReact') continue;
+            const p = properties[name];
+            const label = document.createElement('label'),
+              text = document.createElement('span');
+            text.textContent = p.text.replace(' sensitivity (%)', '').replace(' (%)', '');
+            const input = document.createElement(p.type === 'combo' ? 'select' : 'input');
+            input.id = 'option-' + name;
+            label.append(text, input);
+            let value, refresh;
+            if (p.type === 'slider') {
+              input.type = 'range';
+              input.min = p.min;
+              input.max = p.max;
+              input.value = p.value;
+              const output = document.createElement('output');
+              label.append(output);
+              refresh = () => (output.value = input.value + (p.text.includes('%') ? '%' : ''));
+              refresh();
+              value = () => input.valueAsNumber;
+            } else if (p.type === 'combo') {
+              for (const choice of p.options) input.add(new Option(choice.label, choice.value));
+              input.value = p.value;
+              value = () => p.options[input.selectedIndex].value;
+            } else if (p.type === 'bool') {
+              input.type = 'checkbox';
+              input.checked = p.value;
+              value = () => input.checked;
+            } else {
+              input.type = 'color';
+              input.value = fromHostColor(p.value);
+              value = () =>
+                Object.values(hexToRgb(input.value))
+                  .map((v) => v / 255)
+                  .join(' ');
+            }
+            controls.set(name, () => {
+              if (p.type === 'bool') input.checked = p.value;
+              else input.value = p.type === 'color' ? fromHostColor(p.value) : p.value;
+              refresh?.();
+            });
+            const band = bandInputs.find((item) => item.dataset.gain === name);
+            input.oninput = () => {
+              const next = value();
+              change(name, next);
+              if (audioKeys.includes(name)) {
+                if (band) {
+                  band.checked = next > 0;
+                  if (next) lastGain[name] = next;
+                }
+                statusText('');
+              }
+            };
+            if (audioKeys.includes(name)) input.onchange = saveAudioOptions;
+            group.append(label);
+          }
+        }
+      }
+      function toggleSettings() {
+        panel.hidden = !panel.hidden;
+        adjust.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden && !listen.hidden) {
+          statusText('');
+          compactControls(true);
+        }
+        showControls();
+      }
+      if (touchOnly || !ext.supportLinearFiltering) properties.quality.value = 1;
+      if (!ext.supportLinearFiltering)
+        for (const key of ['bloomEnable', 'shading', 'sunRaysEnable'])
+          properties[key].value = false;
+      updateKeywords();
+      initFramebuffers();
+      multipleSplats(Math.floor(Math.random() * 20) + 5);
+      if (wallpaper) {
+        dock.hidden = true;
+        window.wallpaperPropertyListener = {
+          applyUserProperties: applyHostValues,
+          setPaused(paused) {
+            hostPaused = !!paused;
+            suspend();
+          },
+        };
+        // Frame-Rust paces requestAnimationFrame and applies render scale before page load.
+        if (nativeAudio) window.wallpaperRegisterAudioListener(onSpectrum);
+      } else {
+        if (touchOnly) {
+          listen.hidden = true;
+          compactControls(true);
+          showControls();
+        } else {
+          restoreAudioOptions();
+          byId('sound').hidden = false;
+          if (!navigator.mediaDevices?.getDisplayMedia || !window.AudioContext) {
+            listen.hidden = true;
+            statusText('Use Chrome or Edge on Windows.');
+          } else {
+            listen.onclick = startAudio;
+            listen.focus({ preventScroll: true });
+          }
+        }
+        for (const key of audioKeys) applySetting(key, properties[key].value);
+        buildSettings();
+        showLightingControls();
+        adjust.onclick = toggleSettings;
+        pause.onclick = togglePause;
+        full.hidden = !document.fullscreenEnabled;
+        full.onclick = async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+          } catch {
+            if (touchOnly) full.hidden = true;
+            else statusText('Fullscreen was blocked. Try F11 instead.');
+          }
+        };
+        document.addEventListener('fullscreenchange', () => {
+          full.title = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+          full.setAttribute('aria-label', full.title);
+          if (!session && !listen.hidden && !pending && message.hidden)
+            compactControls(!!document.fullscreenElement || !panel.hidden);
+          showControls();
+        });
+        if (!touchOnly) {
+          window.addEventListener('pointermove', showControls, { passive: true });
+        }
+        window.addEventListener('pointerdown', showControls, { passive: true });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !panel.hidden) {
+            toggleSettings();
+            adjust.focus();
+          }
+          showControls();
+        });
+        dock.addEventListener('click', (e) => {
+          if (e.detail) e.target.closest('button')?.blur();
+        });
+        canvas.addEventListener('pointerdown', () => {
+          if (touchOnly && dock.contains(document.activeElement)) document.activeElement.blur();
+          if (!panel.hidden) toggleSettings();
+          if (!pending && !session && !listen.hidden) {
+            statusText('');
+            compactControls(true);
+            showControls();
+          }
+        });
+      }
+      window.addEventListener('resize', () => {
+        needsResize = true;
+        requestDraw();
+      });
+      document.addEventListener('visibilitychange', suspend);
+      window.addEventListener('pagehide', (event) => {
+        stopped = true;
+        suspend();
+        if (!wallpaper && !touchOnly) stopAudio();
+        clearTimeout(idleTimer);
+        if (event.persisted) return;
+        removeImage();
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      });
+      window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) return;
+        stopped = false;
+        needsResize = true;
+        requestDraw();
+      });
+      requestDraw();
+      window.fluidReady = true;
+    </script>
+  </body>
+</html>

@@ -5,7 +5,16 @@ This log uses [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates re
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+### Added
+
+- The GitHub icon in **Settings** opens the Fluidly repository in a new tab.
+- You can open [older versions](archive/) or use the [main link](https://vrc-staples.github.io/Fluidly/) for the latest version.
+
 ## [0.5.0] - 2026-12-25
+
+[Archived HTML](archive/Fluidlyv0.5.0.html)
 
 This is the first public release since [0.3.0]. It includes the changes from the local 0.4.0 build below.
 
@@ -43,6 +52,8 @@ This is the first public release since [0.3.0]. It includes the changes from the
 
 ## [0.3.0] - 2026-12-25
 
+[Archived HTML](archive/Fluidlyv0.3.0.html)
+
 ### Added
 
 - Added 50 complete looks, palette editing, studio lighting and tone mapping.
@@ -55,6 +66,8 @@ This is the first public release since [0.3.0]. It includes the changes from the
 - The project name changed from FluidShaderTest to Fluidly. The [launch address](https://vrc-staples.github.io/Fluidly/) no longer includes a version number.
 
 ## [0.2.0] - 2026-12-25
+
+[Archived HTML](archive/Fluidlyv0.2.0.html)
 
 ### Changed
 
@@ -70,7 +83,8 @@ This is the first public release since [0.3.0]. It includes the changes from the
 
 - Initial upload of the standalone WebGL simulation as FluidShaderTest.
 
-[Unreleased]: https://github.com/VRC-Staples/Fluidly/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/VRC-Staples/Fluidly/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.6.0
 [0.5.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.5.0
 [0.3.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.3.0
 [0.2.0]: https://github.com/VRC-Staples/Fluidly/commit/fef524a274eaaa3f6ca62ceb2dce1fe529e45456

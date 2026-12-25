@@ -51,7 +51,7 @@ Fluidly is a fork of [Fluids v6 by rocksdanister](https://github.com/rocksdanist
 
 [Blue noise texture](https://momentsingraphics.de/BlueNoise.html) by Christoph Peters ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
-[Changelog](CHANGELOG.md) · [Report a bug](https://github.com/VRC-Staples/Fluidly/issues)
+[Older versions](archive/) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/VRC-Staples/Fluidly/issues)
 
 <details>
 <summary>MIT license</summary>
@@ -80,5 +80,5 @@ SOFTWARE.
 
 </details>
 
-[html]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.5.0/Fluidlyv0.5.0.html
-[wallpaper]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.5.0/Fluidly-Frame-Rust-v0.5.0.zip
+[html]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.6.0/Fluidlyv0.6.0.html
+[wallpaper]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.6.0/Fluidly-Frame-Rust-v0.6.0.zip
