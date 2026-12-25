@@ -16,7 +16,7 @@ A fluid simulation you can play with in your browser.
 
 </details>
 
-Drag your mouse or swipe to stir the fluid. Open **Settings → Looks** to change the colors, physics or lighting.
+Drag your mouse or swipe to stir the fluid. In **Settings → Looks**, open **Palette** to compare colors. Pick a swatch to apply it, or press `Esc` to go back. Physics and lighting can be changed separately.
 
 - Press `P` to pause or resume. You can still draw while paused.
 - Press `Space` to add a burst of color.
@@ -24,9 +24,43 @@ Drag your mouse or swipe to stir the fluid. Open **Settings → Looks** to chang
 
 ## Audio (optional)
 
-Select **Sync audio** to make the fluid react to sound. In the browser picker, choose a tab or screen and turn on audio sharing. System audio can include other apps and notifications.
+You can draw without sharing audio.
 
-Select **Stop sharing** to disconnect. If you closed the prompt, use **Settings → Show audio sync** to bring it back.
+**Sync system audio** opens the browser picker, even if you used a different source last time. System audio can include notifications and other apps. To share it, choose **Entire screen** and turn on **Share system audio**.
+
+For another source, open **Settings → Audio**. Choose a source and press **Connect**. On phones, start in Settings. If you see **Sync audio** instead of **Sync system audio**, it opens the same settings.
+
+### Which source should I use?
+
+| Source | What Fluidly hears | Where to try it |
+| --- | --- | --- |
+| System audio | The sound your computer plays, including other apps | Desktop Chrome or Edge on Windows or macOS, or Chrome on ChromeOS. Look for the system audio switch. |
+| Browser tab | One tab, not the rest of the browser | Desktop Chrome or Edge. Choose the tab that plays the sound and enable tab audio. |
+| App window | One app, sometimes including its other windows | Try current Chrome or Edge on Windows 11 or macOS 14.2 or later. The picker must offer application audio. |
+| Microphone | Sounds near your microphone | Desktop or mobile browsers with microphone permission. This may be the only option on a phone. |
+
+The [browser decides which sources offer audio](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia). The table is a guide, not a list of tested devices. Fluidly’s Chrome tests used simulated audio sources, not live sharing on each platform.
+
+Audio presets change how the fluid moves, not what you hear. **Flow** follows sustained sounds. **Bursts** reacts to sudden changes. **Quiet boost** brings out softer sounds. You can also adjust the bass, midrange and treble separately.
+
+### Switching and privacy
+
+Choosing another source leaves the current input connected until you press **Switch**. That stops the old input before the new request. **Reconnect** lets you pick another tab or window of the same type.
+
+Use **Cancel sync** to cancel a pending request. To disconnect, select **Stop sharing** or **Stop mic**.
+
+Your browser asks for permission each time you share a tab, window or screen. Fluidly stops the video track immediately and analyzes the audio on your device. It does not record or upload the audio.
+
+If local storage is available, Fluidly remembers the source type and response settings. It does not save a sharing permission or reconnect automatically. Your browser manages microphone permission separately.
+
+### If audio sync does not work
+
+- **Missing app:** Restore its window before opening the picker. Minimized windows and background apps without a visible window may not appear.
+- **Only system audio available:** If you want one app, cancel the request. Try **Browser tab** if the app has a web player. Fluidly rejects tab or app audio that the browser does not clearly identify.
+- **No audio shared:** Select **Connect** again in **Settings → Audio**. Turn on audio in the picker before you share.
+- **No sound detected:** Make sure that the source is playing and not muted. Protected content may stay silent.
+- **No microphone access:** Check [microphone permissions](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) in your browser and device settings. Some browsers block capture outside secure pages.
+- **The browser switches tabs:** Fluidly [asks the browser to keep the simulation in view](https://developer.chrome.com/docs/web-platform/conditional-focus). If the browser switches anyway, return to the Fluidly tab.
 
 <details>
 <summary>More examples</summary>
@@ -80,5 +114,5 @@ SOFTWARE.
 
 </details>
 
-[html]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.6.0/Fluidlyv0.6.0.html
-[wallpaper]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.6.0/Fluidly-Frame-Rust-v0.6.0.zip
+[html]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.8.0/Fluidlyv0.8.0.html
+[wallpaper]: https://github.com/VRC-Staples/Fluidly/releases/download/v0.8.0/Fluidly-Frame-Rust-v0.8.0.zip

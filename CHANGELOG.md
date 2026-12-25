@@ -5,7 +5,48 @@ This log uses [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates re
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
+This release includes the palette previews and presets from the local 0.7.0 build below.
+
+### Added
+
+- **Settings → Audio** lets you choose system audio, a browser tab, an app window or a microphone where supported.
+- **Switch** changes the input without clearing the fluid. **Reconnect** requests the same type of input again.
+- Settings shows when audio is silent, muted, interrupted or disconnected.
+- Fluidly remembers the source type when local storage is available. It does not save sharing permissions.
+
+### Changed
+
+- **Sync system audio** once again opens the browser picker directly, regardless of the last source you used.
+- When you share a tab’s audio, Fluidly asks the browser to keep the simulation in view.
+- Fluidly avoids repeating the same low-frequency calculations and skips frequencies above the input’s upper limit.
+
+### Known limitations
+
+- The browser and operating system decide which sources can share audio. Phones may offer only the microphone.
+- Minimized windows and background apps may not appear. Protected content may be silent.
+- If the browser does not identify tab or app audio, Fluidly rejects the share rather than using system audio.
+
+See [Audio sync and troubleshooting](README.md#audio-optional) for details.
+
+## 0.7.0 (local build only)
+
+[Archived HTML](archive/Fluidlyv0.7.0.html)
+
+### Added
+
+- Preview all 50 palettes in **Looks** before selecting one.
+- Seven more physics presets and six more lighting presets, with controls for vertical lift and iridescence.
+- Seven audio presets, quiet boost and adjustable burst spacing. You can also use a microphone on supported browsers.
+
+### Changed
+
+- You can cancel a pending audio connection. Loud sounds keep more of their variation.
+
 ## [0.6.0] - 2026-12-25
+
+[Archived HTML](archive/Fluidlyv0.6.0.html)
 
 ### Added
 
@@ -83,7 +124,8 @@ This is the first public release since [0.3.0]. It includes the changes from the
 
 - Initial upload of the standalone WebGL simulation as FluidShaderTest.
 
-[Unreleased]: https://github.com/VRC-Staples/Fluidly/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/VRC-Staples/Fluidly/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.8.0
 [0.6.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.6.0
 [0.5.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.5.0
 [0.3.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.3.0
