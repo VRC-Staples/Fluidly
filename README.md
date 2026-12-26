@@ -69,9 +69,9 @@ Changing the palette
 
 ![The same swirls shift from green to copper to blue.](demos/palette.gif)
 
-Flow with stereo test pulses
+Flow
 
-![Blue and violet currents move inward from opposite sides.](demos/flow.gif)
+![Bright cyan and violet swirls curl into fine threads across a dark background.](demos/flow.gif)
 
 </details>
 
