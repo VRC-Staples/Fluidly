@@ -5,6 +5,23 @@ This log uses [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates re
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
+### Added
+
+- [Fluidly 0.9.0](Fluidlyv0.9.0.html) adds Hybrid response, five moving paths, five new audio presets, spectral attack detection and optional band readings.
+- **Motion** settings for stereo width, display color, tap tempo, phrase recall and four editable modulation routes.
+- Optional echo and tracers on WebGL 2, local swirl and a **Reduce motion** setting.
+- Automatic browser-local settings, portable JSON import and export, and confirmed factory reset under **Setup**.
+- A [testing CLI](README.md#automated-checks) with synthetic audio checks, local clip replay, screenshots and JSON reports.
+- A [guided listening test](README.md#optional-test-live-system-audio) for Bursts, Flow and Hybrid that stops sharing between tests.
+- A matching Frame-Rust package with host controls for the new presets, motion, trails and reduced motion.
+
+### Compatibility
+
+- Original Flow and Bursts presets remain available. [Archived 0.8.0](archive/Fluidlyv0.8.0.html) is unchanged. No new capture permissions; importing or resetting settings cancels pending requests without starting capture.
+- Browser storage for local HTML files may not carry over between versions. Echo and tracers require WebGL 2. The base fluid still supports WebGL 1 with renderable half-float textures.
+
 ## [0.8.0] - 2026-12-25
 
 This release includes the palette previews and presets from the local 0.7.0 build below.
@@ -124,7 +141,8 @@ This is the first public release since [0.3.0]. It includes the changes from the
 
 - Initial upload of the standalone WebGL simulation as FluidShaderTest.
 
-[Unreleased]: https://github.com/VRC-Staples/Fluidly/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/VRC-Staples/Fluidly/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.9.0
 [0.8.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.8.0
 [0.6.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.6.0
 [0.5.0]: https://github.com/VRC-Staples/Fluidly/releases/tag/v0.5.0
