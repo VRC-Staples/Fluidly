@@ -1,15 +1,13 @@
 # Fluidly
 
-Stir colorful fluid with your mouse or touch, or let music shape the current. Fluidly runs in your browser without an account or installation. Audio is optional.
+Drag or swipe to draw trails of color in your browser. With audio connected, a drum hit can send out a splash and a held note can keep the current moving.
 
-[Open Fluidly](https://vrc-staples.github.io/Fluidly/) · [Download HTML (0.9.0)][html] · [Frame-Rust wallpaper][wallpaper]
+[**Open Fluidly**](https://vrc-staples.github.io/Fluidly/) · [Download standalone HTML (v0.9.0)][html] · [Download Frame-Rust wallpaper (ZIP)][wallpaper]
 
-**New in 0.9.0:** Hybrid keeps the current moving between hits and bends it on each accent. Try **Settings → Audio → Audio preset → Orrery**. Then [shape the motion](#shape-the-motion) with five paths, color changes and optional trails.
-
-To use Fluidly offline, open the downloaded `Fluidlyv0.9.0.html` file. No server is required. Fluidly saves your settings in this browser when storage is available. Before you move or replace the file, [export your settings](#save-or-move-your-settings) if your version supports it.
+Draw without an account, installation or audio permission. For offline use, open `Fluidlyv0.9.0.html` in your browser. No server required.
 
 <details open>
-<summary>Default colors</summary>
+<summary>Preview: drawing with the default colors</summary>
 
 <p align="center">
   <picture>
@@ -20,150 +18,240 @@ To use Fluidly offline, open the downloaded `Fluidlyv0.9.0.html` file. No server
 
 </details>
 
-Drag your mouse or swipe to stir the fluid. In **Settings → Looks**, open **Palette** to compare colors. Pick a swatch to apply it, or press `Esc` to go back. Physics and lighting can be changed separately.
-
-- Press `P` to pause or resume. You can still draw while paused.
-- Press `Space` to add a burst of color.
-
-## Audio (optional)
-
-You can draw without sharing audio.
-
-**Sync system audio** opens the browser picker, even if you used a different source last time. System audio can include notifications and other apps. To share it, choose **Entire screen** and turn on **Share system audio**.
-
-For another source, open **Settings → Audio**. Choose a source and press **Connect**. On phones, start in Settings. If you see **Sync audio** instead of **Sync system audio**, it opens the same settings.
-
-### Which source should I use?
-
-| Source | What Fluidly hears | Where to try it |
-| --- | --- | --- |
-| System audio | The sound your computer plays, including other apps | Desktop Chrome or Edge on Windows or macOS, or Chrome on ChromeOS. Look for the system audio switch. |
-| Browser tab | One tab, not the rest of the browser | Desktop Chrome or Edge. Choose the tab that plays the sound and enable tab audio. |
-| App window | One app, sometimes including its other windows | Try current Chrome or Edge on Windows 11 or macOS 14.2 or later. The picker must offer application audio. |
-| Microphone | Sounds near your microphone | Desktop or mobile browsers with microphone permission. This may be the only option on a phone. |
-
-The [browser decides which sources offer audio](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia). The table is guidance, not a compatibility guarantee. Automated checks target desktop Chrome and Edge on Windows using offline audio, not live sharing. Firefox, Safari and physical mobile devices are unverified for 0.9.0.
-
-Audio presets change how the fluid moves, not what you hear. Choose **Flow** for sustained sounds, **Bursts** for sudden changes or **Hybrid** for both. **Quiet boost** brings out softer sounds. You can also adjust the bass, midrange and treble separately.
-
-### Shape the motion
-
-In **Settings → Motion**, change **Motion style** to move the current without changing the palette. **Confluence** pushes inward, **Orbit** circles the center, **Aurora** rises in curtains, **Weave** crosses streams and **Fountain** shoots up from below.
-
-- **Hybrid** keeps Flow moving between attacks. **Impact** bends the stream. **Redirect** turns the next push; **Split kick** sends some of it to the edge. **Smoothing** and **Release** control how quickly the current builds and fades.
-- **Audio → Detection & calibration** lets you compare level rise with spectral rise, adjust input trim and inspect the three bands on each side. The readings are relative levels, not sound pressure. **Count each bass bin once** changes browser bass weighting; leave it off for the original response.
-- **Motion → Tempo & phrases** lets you tap a pulse or set the tempo, then restart the path. **Remember phrase** stores the current path, phase and look for this session. **Return** recalls them using your Looks transition time. It does not play back audio or rewind the fluid.
-- **Modulation routes** links a band, brightness, clock or accent to a control. Turn on **Use routes** and enable individual rows. Negative depth reverses the response. Rest adds a fixed offset; Limit caps the row. Turn off **Use routes** to return to the base settings. Only Hybrid uses the Kick destination.
-- **Surface blend** and **Color response** recolor the finished picture without steering the fluid. **Trails & swirl** adds a fading echo, velocity-following tracers or local rotation. Echo and tracers require WebGL 2. Try one at a time and turn them off if motion stutters.
-- **Setup → Reduce motion** suppresses automatic bursts, idle animation, kicks, trails and local swirl. Manual drawing and continuous Flow remain available. Use Pause to stop transport.
-
-The tap clock follows your tempo. Neither it nor the attack detector identifies the first beat of a bar.
-
-### Save or move your settings
-
-Changes save automatically in this browser when local storage is available. Fluidly remembers your look and layer overrides, custom colors, audio and motion controls, routes, effects, performance and accessibility preferences. It restores the destination of a transition, not a partially blended frame. Earlier audio preferences migrate if the browser makes them available to this page.
-
-Open **Settings → Setup → Saved settings**:
-
-- **Export JSON** downloads `fluidly-settings.json`. Keep a copy before renaming or moving the HTML file, changing browsers, clearing site data or upgrading. Local `file://` storage varies by browser and file location; private browsing can discard it.
-- **Import JSON** replaces your settings with a supported Fluidly export. Invalid files leave the current settings unchanged. If storage is blocked or full, you can still import and export for the current session.
-- **Restore factory defaults…** asks for confirmation before resetting all settings and removing the active background image. The **Reset** button under Looks only resets the look.
-
-Only the source type is remembered, never a device ID, path, permission or recording. Importing or resetting cancels a pending connection but does not switch a connected input. Background images, the current fluid, diagnostic readings and remembered phrase are not exported. Choose your image again on another device.
-
-### Switching and privacy
-
-Choosing another source leaves the current input connected until you press **Switch**. That stops the old input before the new request. **Reconnect** lets you pick another tab or window of the same type.
-
-Use **Cancel sync** to cancel a pending request. To disconnect, select **Stop sharing** or **Stop mic**.
-
-Your browser asks for permission each time you share a tab, window or screen. Fluidly stops the video track immediately and analyzes the audio on your device. It does not record or upload the audio.
-
-If local storage is available, Fluidly remembers the source type and response settings. It does not save a sharing permission or reconnect automatically. Your browser manages microphone permission separately.
-
-### If audio sync does not work
-
-- **Missing app:** Restore its window before opening the picker. Minimized windows and background apps without a visible window may not appear.
-- **Only system audio available:** If you want one app, cancel the request. Try **Browser tab** if the app has a web player. Fluidly rejects tab or app audio that the browser does not clearly identify.
-- **No audio shared:** Select **Connect** again in **Settings → Audio**. Turn on audio in the picker before you share.
-- **No sound detected:** Make sure that the source is playing and not muted. Protected content may stay silent.
-- **No microphone access:** Check [microphone permissions](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) in your browser and device settings. Some browsers block capture outside secure pages.
-- **The browser switches tabs:** Fluidly [asks the browser to keep the simulation in view](https://developer.chrome.com/docs/web-platform/conditional-focus). If the browser switches anyway, return to the Fluidly tab.
-
 <details>
-<summary>More examples</summary>
+<summary>Watch two more animations: palette changes and Flow</summary>
 
-Changing the palette
+**Palette:** The same swirls change color without starting over.
 
-![The same swirls shift from green to copper to blue.](demos/palette.gif)
+![Swirls shift from green to copper to blue.](demos/palette.gif)
 
-Flow
+**Flow:** Sustained sound draws out long, curved trails.
 
 ![Bright cyan and violet swirls curl into fine threads across a dark background.](demos/flow.gif)
 
 </details>
 
+## Get started
+
+- **Change the look.** Open **Settings → Looks → Palette**. Select a swatch or press `Esc` to go back. You can change **Physics** and **Lighting** separately.
+- **Pause the motion.** Press `P` to pause or resume. You can still draw while paused. Press `Space` to add a burst of color.
+- **Use less motion.** Turn on **Settings → Setup → Performance → Reduce motion**. This stops idle motion, automatic bursts, kicks, trails and local swirl. You can still draw or use Flow.
+
+[Connect audio](#audio-optional) · [Shape the motion](#shape-the-motion) · [Save settings](#save-or-move-your-settings) · [Set up a wallpaper](#desktop-wallpaper) · [Run the tests](#automated-checks)
+
+## Audio (optional)
+
+Start with the sound you want to share. If you only want music from one tab, choose **Browser tab** instead of **System audio**.
+
+1. Start playback, then open **Settings → Audio** in Fluidly.
+2. Choose a source and select **Connect**. For a tab, window or screen, select the matching item in the browser picker and turn on audio.
+3. Under **Audio response**, choose a **Response** or try **Audio preset → Orrery** for a circular Hybrid current.
+
+| Response | What you see | Try it with |
+| --- | --- | --- |
+| **Bursts** | A short splash when the sound changes sharply | A drum groove with gaps between hits |
+| **Flow** | A current that builds and fades with the sound | A held vocal note or a string passage |
+| **Hybrid** (new in 0.9.0) | A steady current that bends on each accent | Drums under a sustained melody |
+
+The controls change the picture, not playback volume. Adjust **Bass**, **Midrange** and **Treble** separately. Use **Quiet boost** to bring out softer passages.
+
+### Which source should I use?
+
+| Source | What Fluidly hears | How to share it |
+| --- | --- | --- |
+| **Browser tab** | One tab | In desktop Chrome or Edge, select the playing tab and enable tab audio. |
+| **App window** | One app, possibly including its other windows | Choose application audio, not system audio. Try current Chrome or Edge on Windows 11 or macOS 14.2 or later. |
+| **Microphone** | Sounds in the room | Allow microphone access. On phones, start in **Settings → Audio**. This may be the only source. |
+| **System audio** | Everything your computer plays, including notifications and other apps | Choose **Entire Screen** and enable **Share system audio**. Try desktop Chrome or Edge on Windows or macOS, or Chrome on ChromeOS. |
+
+**Sync system audio** always opens the screen picker, even if you last used a different source. **Sync audio** opens the source settings instead.
+
+The [browser and operating system determine which sources offer audio](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia). The table is a guide, not a compatibility guarantee. Automated tests for 0.9.0 used desktop Chrome and Edge on Windows with isolated audio inputs. Firefox, Safari and physical mobile devices remain unverified.
+
+### Switching and privacy
+
+- **Switch** stops the current input before requesting the new one. Selecting a different source alone does not switch it.
+- **Reconnect** requests the same source type again. Use it to pick another tab or window.
+- **Cancel sync** cancels a pending request. **Stop sharing** or **Stop mic** disconnects an active input. Pausing the fluid does not disconnect audio.
+
+The browser asks each time you share a tab, window or screen. Fluidly immediately stops the video track and analyzes audio on your device. It does not record or upload audio. Fluidly never saves a sharing grant or reconnects automatically. Your browser manages microphone permission separately.
+
+### If audio sync does not work
+
+<details>
+<summary>Missing sources, silent audio or no visible reaction</summary>
+
+| Problem | What to try |
+| --- | --- |
+| An app is missing | Restore its window before opening the picker. Minimized windows and background apps may not appear. |
+| Only system audio is available | If you want just one app, cancel. Try **Browser tab** with its web player. Fluidly rejects tab or app audio if the browser cannot identify its source. |
+| No audio shared | Select **Connect** again. Enable audio in the picker before you share. |
+| No sound detected | Make sure the source is playing and unmuted. Protected content may stay silent. |
+| Sound plays but the picture barely moves | Resume if paused. Raise **Reaction intensity** and at least one band above zero. With **Reduce motion** on, try **Flow** instead of **Bursts**. |
+| No microphone access | Check [microphone permissions](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) in your browser and device settings. Try the [HTTPS version of Fluidly](https://vrc-staples.github.io/Fluidly/). |
+| The browser switches tabs | Return to Fluidly. The browser may override [Fluidly’s request to stay in view](https://developer.chrome.com/docs/web-platform/conditional-focus). |
+
+</details>
+
+## Shape the motion
+
+Open **Settings → Motion → Choreography**. If **Motion style** is missing, select **Use Flow** or **Use Hybrid**. Bursts has no continuous path.
+
+Try **Orbit** for circles or **Fountain** for upward jets. **Confluence** pushes inward, **Aurora** rises in curtains and **Weave** crosses streams. Changing the path leaves your palette alone.
+
+<details>
+<summary>Fine-tune the current, accents and color</summary>
+
+- **Smoothing (ms)** sets how quickly the current builds. **Release (ms)** sets how long it takes to fade.
+- In Hybrid, raise **Impact** for a sharper turn. Under **Accent**, choose **Redirect** to turn the next push or **Split kick** to send part of it sideways.
+- **Color response** changes the surface color with the sound. **Tempo & phrases → Surface blend** sets the base amount. Neither changes the path of the fluid.
+- Under **Trails & swirl**, try **Echo half-life (ms)** for a fading image or **Tracers** for lines that follow the current. Both need WebGL 2. If motion stutters, turn them off. **Local swirl** adds rotation to each push.
+
+</details>
+
+<details>
+<summary>Tap a tempo, recall a phrase or link bass to motion</summary>
+
+Under **Motion → Tempo & phrases**, select **Tap tempo** twice in time with the music. Alternatively, set **Tempo (BPM)** and turn on **Sync path to tempo**. Select **Restart path** on the next downbeat. Fluidly follows your timing. It does not detect the first beat of a bar.
+
+Select **Remember phrase** to save the current path, its position in the cycle and the look for this session. **Return** recalls them using your **Looks** transition time. It does not replay audio or rewind the fluid.
+
+To make bass notes push the current harder:
+
+1. Under **Motion → Modulation routes**, turn on **Use routes**.
+2. Open the first route and select **Enabled**. Choose **Bass** as the **Source** and **Push** as the **Destination**.
+3. Raise **Depth** for a stronger push. Use a negative value to reverse the effect.
+
+Each of the four routes can listen to a band, brightness, the clock or an accent. **Rest** adds a fixed offset. **Limit** caps the change. **Accent** controls **Kick** in Hybrid only. Turn off **Use routes** to return to the base settings.
+
+</details>
+
+<details>
+<summary>Adjust audio detection and read the meters</summary>
+
+Open **Settings → Audio → Detection & calibration**. In Bursts or Hybrid, **Level rise** responds to a jump in volume. **Spectral rise** responds to new energy at particular frequencies.
+
+Use **Input trim** to adjust the response without changing playback. **Show band readings** displays relative levels for three bands on each side, not sound pressure. **Count each bass bin once** changes how the browser weights low frequencies. Leave it off for the original response.
+
+</details>
+
+## Save or move your settings
+
+Fluidly saves changes in this browser when local storage is available. It remembers your look, custom colors, audio controls, motion, routes, effects, performance and accessibility settings. If you close the page during a transition, it restores the chosen look, not the halfway point.
+
+**Before you move, rename or replace the HTML file, export a copy.** Storage for `file://` pages can depend on the browser and file location. Private browsing or clearing site data can erase saved settings. Fluidly imports earlier audio preferences only if the browser makes them available.
+
+Open **Settings → Setup → Saved settings**:
+
+- **Export JSON** downloads `fluidly-settings.json`. Use it to move your settings to another browser or device.
+- **Import JSON** replaces your settings with a supported export. Invalid files leave your settings unchanged. Import and export still work if browser storage is blocked or full.
+- **Restore factory defaults…** asks for confirmation before resetting all settings and removing the background image. To reset only the look, use **Settings → Looks → Reset**.
+
+Fluidly remembers the source type, not a device ID, file path, permission or recording. Imports and factory resets cancel pending connections but do not switch an active input. Exports omit background images, the current fluid, diagnostic readings and remembered phrases. Choose your background image again after moving devices.
+
+## Desktop wallpaper
+
+If you use [Frame-Rust](https://github.com/aliumutidiz/frame-rust), extract the [wallpaper ZIP][wallpaper]. Keep `index.html` and `project.json` together and add the folder as a web wallpaper. The ZIP does not include Frame-Rust.
+
+Frame-Rust supplies stereo audio levels and manages wallpaper settings. Use its controls for Hybrid, motion styles, tempo, surface color, trails and reduced motion. Use the standalone page for browser capture, JSON settings, phrase buttons, browser bass calibration, band readings and the route editor.
+
 ## Automated checks
 
-With Node.js 22 or later and an installed Chrome, Chromium or Edge, run these commands from the repository root. No package install, server, microphone or account is needed.
+You only need the command-line tools to test Fluidly. From the repository root, run the following command with Node.js 22 or later and Chrome, Chromium or Edge installed:
 
 ```sh
 node checks/motion.mjs
+```
+
+The default run tests the standalone page selected by `index.html` in a temporary browser profile. It needs no package installation, server, account or live audio. The GPU suite requires WebGL 2.
+
+<details>
+<summary>Choose tests, save screenshots or read a JSON report</summary>
+
+```sh
 node checks/motion.mjs --only audio,motion,pacing
 node checks/motion.mjs --only settings,ui --screenshots ./shots
 node checks/motion.mjs --browser "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --json
 node checks/motion.mjs --help
 ```
 
-The default run checks the standalone HTML selected by `index.html`. Each invocation uses a disposable browser profile. `settings` restarts the browser with that profile and checks a real export, import, reload, migration, reset and storage failures. `ui` and `settings` can save local PNGs. `controls` tests calibration, routes and cues. `regression` compares seeded frame checksums with archived 0.8.0 in the same browser. `accessibility` checks touch and reduced motion; `fallback` exercises WebGL 1 without linear filtering.
+| Suite | What it checks |
+| --- | --- |
+| `ui`, `controls` | Settings layout, calibration, routes and phrase controls |
+| `settings` | Export, import, reload, browser restart, migration, reset and storage failures |
+| `regression` | Seeded frames against archived 0.8.0 in the same browser |
+| `accessibility`, `fallback` | Simulated touch, reduced motion and WebGL 1 without linear filtering |
+| `audio` | Synthetic pulses and isolated live-mode probes. Each pulse can match one event within 80 ms. The report lists signed timing errors, misses and extras. |
+| `motion`, `pacing` | Motion at 30, 60 and 120 Hz, with separate counts for frames and audio polls |
+| `gpu` | Frames with equal amounts of ink, tracer motion, echo decay, frame times and trail texture memory |
 
-`audio` sends synthetic tone pulses through offline Web Audio. It matches detected events once within 80 ms of each target and reports signed decision errors, missed hits and extras. `motion` replays band controls at 30/60/120 Hz; `pacing` counts draws and polls separately. `gpu` requires WebGL 2 and compares matched-ink frames, tracer motion, echo decay, synchronized frame times and logical trail texture bytes. The small-canvas timings include a readback, not presentation. None of these tests measures physical device power, live sound-to-screen latency or listener preference.
+`ui` and `settings` can save PNGs. `--json` writes one report. Exit code `0` means success, `1` means a test or runtime failure and `2` means invalid arguments or browser discovery failure. Rerun a failed suite with `--only`. If discovery fails, supply the executable path with `--browser`.
 
-`--json` prints one report. Exit `0` means all selected checks passed, `1` means a test or runtime failure, `2` means an argument or browser discovery error. On failure inspect the reported stage and rerun it with `--only`. Supply `--browser` with the executable path if discovery fails.
+Small-canvas GPU timings include readback, not presentation. These tests do not measure device power, live sound-to-screen latency or listener preference.
+
+</details>
 
 ### Optional: test live system audio
 
-For a guided listening session, run this in an interactive terminal:
+**System audio includes other apps and notifications.** Mute anything private first. Use audio you have permission to analyze. You control playback. The CLI does not record audio or video, take screenshots or switch to your microphone.
+
+For a guided test, run this in an interactive terminal:
 
 ```sh
 node checks/motion.mjs --system-audio --guided
 ```
 
-You control playback. Use recordings you have permission to analyze. The guide waits with sharing **off** while you choose each passage. Start the music, press **Enter**, then choose **Entire Screen → Share system audio → Share**. Keep Fluidly visible. Each 10-second test disconnects automatically and explains the results before you choose the next passage. Press **Q** then **Enter** at a prompt to quit. Add `--json` to send only the report to stdout; instructions stay on stderr.
+1. Choose a passage while sharing is off. Start playback and press `Enter`.
+2. In the browser picker, choose **Entire Screen**, enable **Share system audio** and confirm within 45 seconds.
+3. Keep Fluidly visible and leave the controls alone for 10 seconds. Sharing stops before the guide explains the results and prompts for the next passage.
 
-| Step | What to play | What to look for |
+| Test | Suggested passage | Watch for |
 | --- | --- | --- |
-| 1. Bursts | A sparse kick and snare groove, like the intro to Michael Jackson’s *Billie Jean* | Distinct splashes on attacks, not constant firing |
-| 2. Flow | Sustained strings, like the opening of Barber’s *Adagio for Strings* | Gradual movement that carries through a held note |
-| 3. Hybrid | A beat under a sustained vocal, like Massive Attack’s *Teardrop* | A continuous current that turns on hits |
+| Bursts | The opening beat of Michael Jackson’s *Billie Jean* | Separate splashes on drum hits |
+| Flow | The opening strings of Barber’s *Adagio for Strings* | Movement that carries through a held note |
+| Hybrid | A passage of Massive Attack’s *Teardrop* with vocals over drums | A steady current that turns on hits |
 
-For one uninterrupted 30-second run with a single approval, omit `--guided`:
+Press `Q` then `Enter` at a prompt to quit. During a test, cancel the picker or select **Stop sharing**. Add `--json` to send the report to stdout and keep instructions on stderr.
+
+For a single approval and three consecutive 10-second tests, start playback before running:
 
 ```sh
 node checks/motion.mjs --system-audio --json
 ```
 
-Start audio you have permission to analyze. The command opens a separate, visible desktop Chrome or Edge window. In the browser picker, choose **Entire Screen**, enable **Share system audio** and confirm within 45 seconds. This shares the **whole system mix**, including other apps and notifications. Fluidly stops the video track immediately. The CLI does not control playback, save audio or video, or take screenshots. It never substitutes your microphone. Cancel the picker or use **Stop sharing** to abort.
+<details>
+<summary>Interpret the live results</summary>
 
-Keep Fluidly visible and leave the controls alone. It tests Bursts, Flow and Hybrid for 10 seconds each, with random idle bursts off, then disconnects. Each phase reports analyzer polls, polls above the signal threshold, detected attacks where applicable, the fraction of frames with an active Flow follower and the 95th-percentile render interval. These are consecutive sections of live input, not a matched replay or a measure of missed beats, delivered latency or musical quality. Reduced motion follows the system preference.
+Each phase reports audio polls, polls above the signal threshold and the 95th percentile of frame intervals. Bursts and Hybrid count detected attacks. Flow and Hybrid report the fraction of frames with an active current.
 
-Use `--system-audio` separately from `--only`, `--clip` and `--screenshots`. Without `--json`, the CLI prints a table. A canceled, interrupted or silent phase is not a pass. If your browser does not offer system audio, use the offline clip check below.
+A silent, interrupted or canceled phase is not a pass. The CLI turns off random idle bursts and respects your system’s reduced motion preference. The phases use different passages. The results do not measure missed beats, playback latency or musical quality.
+
+Do not combine `--system-audio` with `--only`, `--clip` or `--screenshots`. For a repeatable comparison, use a local clip instead.
+
+</details>
 
 ### Optional: compare local audio clips
+
+Use short files you have permission to analyze. Replace the example filenames with your own:
 
 ```sh
 node checks/motion.mjs --clip "bass.wav" --clip "quiet-to-loud.wav" --json
 ```
 
-Use short local files you have permission to analyze. The browser decodes each whole file in memory and replays up to the first five seconds silently, in argument order. No streaming service, capture, audio output or saved audio is involved. Use `--clip` instead of `--only` or `--screenshots`. Reports identify clips by number, not filename.
+The browser decodes each whole file in memory and silently replays up to the first five seconds. It processes files in order without streaming, capturing or saving audio. Reports identify clips by number. Use `--clip` separately from `--only` and `--screenshots`.
 
-Compare bass, fast percussion, sustained voice, quiet passages, stereo changes and sudden transitions. Each clip runs through Bursts, Flow, Hybrid on all five paths, then Hybrid with modulation, color response, tracers and echo together. Check `events` against known attacks, `flowActiveFraction` for sustained input and `meanRgbChange` for visible change. Nearly white frames (`whiteFraction`) can hide detail. `synchronizedP95Ms` includes GPU readback, not audio decoding or presentation. A pass means replay finished without errors, not that the response was musically correct.
+<details>
+<summary>Compare the eight runs for each clip</summary>
 
-## Desktop wallpaper
+Each clip runs through Bursts, Flow, Hybrid on all five paths, then Hybrid with modulation, color response, tracers and echo together. Try contrasting passages such as quiet vocals, rapid percussion or a sudden change in volume.
 
-If you use [Frame-Rust](https://github.com/aliumutidiz/frame-rust), extract the [wallpaper ZIP][wallpaper] and add the folder as a web wallpaper. Keep `index.html` and `project.json` together.
+- Compare `events` with known attacks and `flowActiveFraction` with sustained notes.
+- Use `meanRgbChange` to compare visible changes. White areas (`whiteFraction`) can hide detail.
+- `synchronizedP95Ms` includes GPU readback, not decoding or presentation.
 
-The host supplies stereo bands and manages wallpaper settings. Use its controls for Hybrid, motion styles, tempo, surface color, trails and reduced motion. Browser capture, file-based settings, phrase buttons, browser FFT calibration, band readings and the route editor belong to the standalone page.
+A pass means replay finished without errors. It does not establish musical accuracy.
+
+</details>
 
 ## Credits
 
